@@ -330,6 +330,15 @@ details summary:hover { color: #94a3b8; }
 .co-quick-btns{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0;}
 .co-btn{display:inline-flex;align-items:center;gap:.2rem;background:rgba(129,140,248,.14);border:1px solid #818cf855;color:#a5b4fc;font-size:.78rem;padding:.28rem .6rem;border-radius:8px;cursor:pointer;}
 .co-btn:active{background:rgba(129,140,248,.3);}
+/* ── Stealth night target grid ── */
+.night-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:1rem 0;}
+.night-card{position:relative;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.08);border-radius:14px;padding:.9rem .4rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
+.night-card:active{transform:scale(.95);}
+.night-card.selected{border-color:#6b21a8;background:rgba(107,33,168,.18);}
+.night-card .nc-emoji{font-size:2.2rem;line-height:1;margin-bottom:.3rem;}
+.night-card .nc-name{font-size:.78rem;color:#94a3b8;font-weight:600;word-break:break-all;}
+.night-card .nc-check{position:absolute;top:.3rem;right:.35rem;font-size:.9rem;opacity:0;}
+.night-card.selected .nc-check{opacity:1;}
 </style>
 </head>
 <body>
@@ -359,6 +368,28 @@ function getAvatar(name, players) {
 const SONGS = ['人狼ゲーム1.mp3','人狼ゲーム2.mp3','人狼ゲーム3.mp3','人狼ゲーム4.mp3','人狼ゲーム5.mp3','人狼ゲーム6.mp3'];
 let bgmAudio = null;
 let _usedSongs = [];
+let _audioUnlocked = false;
+
+// iOS/Android: AudioContext を最初のタップで解放
+function unlockAudio() {
+  if (_audioUnlocked) return;
+  _audioUnlocked = true;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) {
+      const ctx = new Ctx();
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(ctx.destination); src.start(0);
+      ctx.resume && ctx.resume();
+    }
+  } catch(e) {}
+  // <audio> でも unlock（Safari追加対策）
+  try {
+    const a = new Audio(); a.volume = 0;
+    a.play().catch(() => {});
+  } catch(e) {}
+}
 
 function _pickSong() {
   if (_usedSongs.length >= SONGS.length) _usedSongs = [];
@@ -372,6 +403,7 @@ function stopMusic() {
   if (bgmAudio) { try{bgmAudio.pause();}catch(e){} bgmAudio.src=''; bgmAudio=null; }
 }
 
+// 通常再生
 function playMusic(src, onEnd=null) {
   stopMusic();
   const a = new Audio(src);
@@ -379,6 +411,25 @@ function playMusic(src, onEnd=null) {
   a.volume = 0.55;
   if (onEnd) a.onended = () => { if (bgmAudio===a) bgmAudio=null; onEnd(); };
   a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
+  return a;
+}
+
+// 同期再生: startedAt(ms) の時刻から再生位置を合わせる（同室複数スマホ対応）
+function playMusicSync(src, startedAt, onEnd=null) {
+  stopMusic();
+  const a = new Audio(src);
+  bgmAudio = a;
+  a.volume = 0.55;
+  if (onEnd) a.onended = () => { if (bgmAudio===a) bgmAudio=null; onEnd(); };
+  const trySeek = () => {
+    const offset = Math.max(0, (Date.now() - startedAt) / 1000);
+    if (isFinite(a.duration) && offset < a.duration - 1) a.currentTime = offset;
+    a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
+  };
+  // canplay でシーク、失敗したら即再生
+  a.addEventListener('canplay', trySeek, { once: true });
+  setTimeout(() => { if (bgmAudio===a && a.paused) trySeek(); }, 1500);
+  a.load();
   return a;
 }
 
@@ -442,6 +493,7 @@ function initState() {
     nightStepIdx: 0,
     nightSub: 'pass',        // pass | select | result
     wolfTarget: null,
+    _wolfLocalSel: null,     // ステルス選択（グリッドタップ）
     doctorTarget: null,
     seerResult: null,        // {target, isWolf}
     seerHistory: [],         // [{day, target, isWolf}]
@@ -659,17 +711,23 @@ function renderDoctor(actor) {
 
 function renderWolf(actors) {
   const wolfNames = actors.map(a => esc(a.name)).join('・');
-  const hdr = ph('🌙',`第 ${S.day} 夜`,'村は静まり返っています...','#60a5fa');
-  if (S.nightSub === 'pass') return hdr + passScreen(`人狼チーム（${wolfNames}）`,'人狼','wolfReady','🐺　襲撃を行う','#ef4444');
+  const hdr = ph('🌙',`第 ${S.day} 夜`,'村の様子を確認しています...','#60a5fa');
+  if (S.nightSub === 'pass') return hdr + passScreen(`${wolfNames}`,'','wolfReady','確認する ▶','#6b21a8');
 
   const targets = alive().filter(p => p.role !== 'WEREWOLF');
-  return `${hdr}
-    <div class="card">
-      <h3 style="color:#ef4444; margin-bottom:0.7rem;">🐺 人狼チーム、誰を襲撃しますか？</h3>
-      <label>襲撃する相手</label>
-      ${mkSelect('wolfTgt', targets)}
-      <button class="btn btn-danger" id="wolfConfirm" style="margin-top:0.5rem;">⚔️　襲撃する</button>
+  const sel = S._wolfLocalSel || '';
+  const grid = targets.map(t => {
+    const av = getAvatar(t.name, S.players || []);
+    const isSel = sel === t.name;
+    return `<div class="night-card${isSel?' selected':''}" onclick="localWolfPick('${t.name.replace(/'/g,"\\'")}')">
+      <div class="nc-check">✓</div>
+      <div class="nc-emoji">${av.emoji}</div>
+      <div class="nc-name">${esc(t.name)}</div>
     </div>`;
+  }).join('');
+  return `${hdr}
+    <div class="night-grid">${grid}</div>
+    <button class="btn btn-night" id="wolfConfirm" ${sel?'':'disabled'} style="opacity:${sel?1:.35};">確定 ▶</button>`;
 }
 
 function renderDay() {
@@ -872,10 +930,12 @@ function bindEvents() {
     render();
   });
 
-  // NIGHT - wolf
-  on('wolfReady',   () => { S.nightSub = 'select'; render(); });
+  // NIGHT - wolf (ステルスグリッド)
+  on('wolfReady',   () => { S.nightSub = 'select'; S._wolfLocalSel = null; render(); });
   on('wolfConfirm', () => {
-    S.wolfTarget = val('wolfTgt');
+    S.wolfTarget = S._wolfLocalSel || '';
+    if (!S.wolfTarget) return;
+    S._wolfLocalSel = null;
     S.nightStepIdx++;
     S.nightSub = 'pass';
     render();
@@ -962,6 +1022,7 @@ function bindEvents() {
 
   // PRE-OPENING tap → unlock audio & start story
   on('preOpeningTap', () => {
+    unlockAudio();
     playMusic(_pickSong());
     O_opening = { idx: 0, text: '' };
     mode = 'opening';
@@ -1101,6 +1162,14 @@ function bindEvents() {
     });
   });
 
+  // DISCUSS - 投票開始ボタン
+  on('btnVoteReady', () => {
+    if (O.voteReadyAll) return;
+    if (O.voteReadyNames.includes(O.playerName)) return;
+    if (!O.alive.some(p=>p.name===O.playerName)) return;
+    wsSend({type:'vote_ready'});
+  });
+
   // DISCUSS - フリーテキスト送信
   on('discFreeSend', () => {
     const input = document.getElementById('discFreeInput');
@@ -1168,14 +1237,23 @@ function bindEvents() {
     });
   });
 
-  // ONLINE NIGHT ACTION
+  // ONLINE NIGHT ACTION — wolf はアイコングリッドから選択
+  document.querySelectorAll('[data-wolf-pick]').forEach(card => {
+    card.addEventListener('click', () => {
+      O._wolfNightSel = card.dataset.wolfPick;
+      render();
+    });
+  });
+
   on('oNightSend', () => {
     const btn = document.getElementById('oNightSend');
     const action = btn ? btn.dataset.action : null;
-    const target = val('oNightTgt');
+    // wolf: ステルスグリッドから選択、それ以外: ドロップダウン
+    const target = (action === 'wolf') ? (O._wolfNightSel || '') : val('oNightTgt');
     if (!action || !target) return;
     wsSend({type:'night_action', action, target});
     O.nightActionDone = true;
+    O._wolfNightSel = null;
     render();
   });
 
@@ -1350,10 +1428,23 @@ const SoloEngine = (() => {
   }
 
   // ── 議論フェーズ ──────────────────────────────────────
+  function _checkVoteReady() {
+    if (R.phase !== 'discuss') return;
+    if (alive().every(p => R.voteReadySet.has(p.name))) {
+      if (R._discFallback) { clearTimeout(R._discFallback); R._discFallback = null; }
+      emit({ type: 'vote_ready_all' });
+      later(1900, () => { if (R.phase === 'discuss') { R.phase = 'voting'; startVote(); } });
+    }
+  }
+
   function startDiscuss(victim) {
     R.phase = 'discuss'; R.discMsgs = [];
     R.discRound = 1; R.discIdx = 0;
+    R.voteReadySet = new Set();
     R.discOrder = shuffle(alive().map(p=>p.name));
+    // 楽曲を先に選んでタイムスタンプを確定（同室デバイス間での同期用）
+    const song = _pickSong();
+    const songStarted = Date.now() + 650; // 650ms後に再生開始
     // 音楽が流れない場合のフォールバックタイマー（5分）
     if (R._discFallback) clearTimeout(R._discFallback);
     R._discFallback = setTimeout(() => {
@@ -1361,8 +1452,9 @@ const SoloEngine = (() => {
     }, 5 * 60 * 1000);
     emit({
       type: 'discuss_start', round: 1, total_rounds: 2,
-      eliminated: victim ? { name:victim.name } : null, // 夜の犠牲者は役職を公開しない（正式ルール）
+      eliminated: victim ? { name:victim.name } : null,
       alive: alive().map(p=>({ name:p.name })),
+      song, songStarted,
     });
     later(700, advanceDisc);
   }
@@ -1374,8 +1466,17 @@ const SoloEngine = (() => {
         R.discRound++; R.discIdx = 0;
         emit({ type:'disc_new_round', round:R.discRound });
         later(500, advanceDisc);
+      } else {
+        // 2ラウンド完了: 全CPUを自動レディ（人間が押すまで音楽継続）
+        alive().filter(p=>p.isCpu).forEach((p,i) => {
+          later(600 + i*350, () => {
+            if (R.phase !== 'discuss') return;
+            R.voteReadySet.add(p.name);
+            emit({ type:'vote_ready_upd', readyNames:[...R.voteReadySet] });
+            _checkVoteReady();
+          });
+        });
       }
-      // 2ラウンド完了: 音楽が終わるまで待機（music_ended → startVote）
       return;
     }
     const spName = R.discOrder[R.discIdx];
@@ -1570,6 +1671,13 @@ const SoloEngine = (() => {
       }
       case 'music_ended':
         if (R.phase === 'discuss') { R.phase = 'voting'; later(300, startVote); }
+        break;
+      case 'vote_ready':
+        if (R.phase !== 'discuss') break;
+        if (!R.voteReadySet) R.voteReadySet = new Set();
+        R.voteReadySet.add(R.players[0].name);
+        emit({ type:'vote_ready_upd', readyNames:[...R.voteReadySet] });
+        _checkVoteReady();
         break;
       case 'disc_message': {
         if (R.phase !== 'discuss') break;
@@ -1993,6 +2101,13 @@ const P2PEngine = (() => {
       case 'music_ended':
         if (isHost && R.phase === 'discuss') { R.phase = 'voting'; later(300, startVote); }
         break;
+      case 'vote_ready':
+        if (!isHost || R.phase !== 'discuss') break;
+        if (!R.voteReadySet) R.voteReadySet = new Set();
+        R.voteReadySet.add(pname);
+        broadcast({ type:'vote_ready_upd', readyNames:[...R.voteReadySet] });
+        _checkVoteReadyP2P();
+        break;
       case 'next_night':
         later(300, () => alive().some(p=>p.role==='WEREWOLF'&&!p.isCpu) ? startWolfChat() : startNight());
         break;
@@ -2139,29 +2254,49 @@ const P2PEngine = (() => {
   }
 
   // ── 議論 ────────────────────────────────────────────
+  function _checkVoteReadyP2P() {
+    if (R.phase !== 'discuss') return;
+    if (alive().every(p => R.voteReadySet.has(p.name))) {
+      if (R._discFallback) { clearTimeout(R._discFallback); R._discFallback = null; }
+      broadcast({ type:'vote_ready_all' });
+      later(1900, () => { if (R.phase === 'discuss') { R.phase='voting'; startVote(); } });
+    }
+  }
+
   function startDiscuss(victim) {
     R.phase='discuss'; R.discRound=1; R.discMsgs=[];
     R.waitingForHuman=null;
-    const elim=victim?{name:victim.name}:null; // 夜の犠牲者は役職を公開しない（正式ルール）
+    R.voteReadySet = new Set();
+    const elim=victim?{name:victim.name}:null;
     const al=alive();
-    // 音楽なし時のフォールバックタイマー（5分）
+    const song = _pickSong();
+    const songStarted = Date.now() + 650;
     if (R._discFallback) clearTimeout(R._discFallback);
     R._discFallback = setTimeout(()=>{ if(R.phase==='discuss'){R.phase='voting';startVote();} }, 5*60*1000);
-    broadcast({type:'discuss_start',round:1,total_rounds:2,eliminated:elim,alive:al.map(p=>({name:p.name}))});
+    broadcast({type:'discuss_start',round:1,total_rounds:2,eliminated:elim,alive:al.map(p=>({name:p.name})),song,songStarted});
     R.discOrder=shuffle([...al]);
     R.discIdx=0;
     later(600,advanceDisc);
   }
 
   function advanceDisc() {
-    if (R.phase !== 'discuss') return; // 音楽終了等でフェーズ変化済みならスキップ
+    if (R.phase !== 'discuss') return;
     if (R.discIdx >= R.discOrder.length) {
       if (R.discRound < 2) {
         R.discRound = 2; R.discIdx = 0;
         broadcast({ type:'disc_new_round', round:2 });
         later(700, advanceDisc);
+      } else {
+        // 2ラウンド完了: 全CPUを自動レディ
+        alive().filter(p=>p.isCpu).forEach((p,i) => {
+          later(600 + i*350, () => {
+            if (R.phase !== 'discuss') return;
+            R.voteReadySet.add(p.name);
+            broadcast({ type:'vote_ready_upd', readyNames:[...R.voteReadySet] });
+            _checkVoteReadyP2P();
+          });
+        });
       }
-      // 2ラウンド完了: 音楽終了を待機（music_ended → startVote）
       return;
     }
     const player = R.discOrder[R.discIdx];
@@ -2382,6 +2517,10 @@ function initOnline() {
     // 役職カミングアウト追跡
     roleClaims: {},   // { playerName: 'SEER'|'DOCTOR' } — 宣言のみ、未確定
     deadPlayers: [],  // [{ name, role, avatar, day }]
+    // 投票開始ボタン
+    voteReadyNames: [], voteReadyAll: false,
+    // 人狼夜選択（ステルス）
+    _wolfNightSel: null,
     // P2P固有
     p2pSub: 'choose', soloTotal: 5,
   };
@@ -2452,22 +2591,24 @@ function handleServer(data) {
       O.discMsgs = []; O.discRound = data.round; O.discTotalRounds = data.total_rounds;
       O.eliminatedLastNight = data.eliminated; O.alive = data.alive;
       O.currentSpeaker = null; O.isMyDiscTurn = false; O.tplStep = null;
+      O.voteReadyNames = []; O.voteReadyAll = false;
       // 夜に殺された人を死亡リストへ（役職確定）
       if (data.eliminated) {
         const av = getAvatar(data.eliminated.name, O.players);
         if (!O.deadPlayers.find(d=>d.name===data.eliminated.name))
-          // 夜の犠牲者は役職不明（正式ルール）。役職は null で記録
           O.deadPlayers.push({ name:data.eliminated.name, role:null, avatar:av, day:O.day, cause:'人狼' });
         delete O.roleClaims[data.eliminated.name];
       }
       O.phase = 'discuss';
-      // 犠牲者ドラマオーバーレイ（render後に遅延表示）
       if (data.eliminated) { setTimeout(() => showKillDrama(data.eliminated.name, data.eliminated.role), 400); }
-      // 議論BGM開始（音楽が終わると自動で投票へ移行）
+      // 議論BGM開始 — エンジンが指定した曲名・開始時刻で同期再生（同室複数端末対応）
       setTimeout(() => {
-        playMusic(_pickSong(), () => {
-          if (O.phase === 'discuss') wsSend({type:'music_ended'});
-        });
+        const onEnd = () => { if (O.phase === 'discuss') wsSend({type:'music_ended'}); };
+        if (data.song && data.songStarted) {
+          playMusicSync(data.song, data.songStarted, onEnd);
+        } else {
+          playMusic(_pickSong(), onEnd);
+        }
       }, 600);
       break;
     case 'disc_new_round':
@@ -2489,8 +2630,14 @@ function handleServer(data) {
     case 'day_start':
       O.eliminatedLastNight = data.eliminated; O.alive = data.alive;
       O.phase = 'day'; break;
+    case 'vote_ready_upd':
+      O.voteReadyNames = data.readyNames || []; break;
+    case 'vote_ready_all':
+      O.voteReadyAll = true;
+      fadeOutMusic(1700);
+      break;
     case 'vote_start':
-      stopMusic(); // 議論BGMを停止
+      stopMusic(); // 議論BGMを停止（vote_ready_all で既にフェード中の場合も安全）
       O.alive = data.alive; O.voteSubmitted = false;
       O.voteDone = 0; O.voteTotal = data.alive.length;
       O.voteResult = null; O.phase = 'vote'; break;
@@ -2556,45 +2703,51 @@ function renderOWolfChat() {
       }).join('')}
     </div>` : '';
 
-  // チャットメッセージ（アバター付き）
+  // チャットメッセージ（ステルス：赤や🐺を使わない中立スタイル）
   const msgs = O.wolfChatMsgs.map(m => {
     const av = getAvatar(m.name, O.players);
     const isMe = m.name === O.playerName;
-    return `<div class="chat-msg wolf-msg${isMe?' my-msg':''}">
+    return `<div class="chat-msg${isMe?' my-msg':''}">
       <div class="cm-av">${av.emoji}</div>
       <div class="cm-body">
-        <div class="cm-name" style="color:${isMe?'#fca5a5':'#f87171'};">${esc(m.name)}${isMe?' (あなた)':''} 🐺</div>
+        <div class="cm-name">${esc(m.name)}${isMe?' (あなた)':''}</div>
         <div class="cm-text">${esc(m.text)}</div>
       </div>
     </div>`;
   }).join('');
 
+  // テンプレートを「ゲーム一般」に見せる中立的ラベルに変換
+  const WOLF_TPL_LABELS = [
+    '気になる点がある','少し様子を見たい','話を聞いてから判断','情報を整理したい',
+    '{n}さんが怪しい','今夜は{n}さんに注目','{n}さんを確認したい','念のため{n}さんをチェック',
+  ];
   const tplButtons = TPL.wolf_night.map((t, i) => {
     const needsTarget = t.includes('{n}');
-    const label = needsTarget ? t.replace('{n}', '…') : t;
+    const label = (WOLF_TPL_LABELS[i] || (needsTarget ? t.replace('{n}','…') : t));
     const action = needsTarget ? `wolfTplTarget(${i})` : `wolfSend('${t.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')`;
     return `<button class="tpl-btn" onclick="${action}">${label}</button>`;
   }).join('');
 
   return `
-    ${ph('🐺', `人狼チーム密談 (第${O.day}夜)`, '人狼チームのみ見える画面です', '#ef4444')}
-    <div class="secret-bar">
-      <span class="secret-tag">🔒 暗号通信 — 村人には見えません</span>
-      <p style="color:#64748b;font-size:.78rem;margin:.4rem 0 0;">この会話は人狼チームのみに表示されます</p>
+    ${ph('🌙', `第${O.day}夜`, 'チームメモ', '#60a5fa')}
+    <div style="background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:12px;padding:.7rem .9rem;margin:.4rem 0 .6rem;">
+      <p style="color:#64748b;font-size:.78rem;margin:0;line-height:1.6;">
+        📋 このメモはあなたのチームにのみ表示されます
+      </p>
     </div>
-    <p class="sec-label" style="margin:.4rem 0 .1rem;">🐺 人狼チームメンバー</p>
+    <p class="sec-label" style="margin:.4rem 0 .1rem;">メンバー</p>
     ${teamAvatarsHtml}
     <div class="chat-feed" id="wolfFeed">${msgs}
-      ${!msgs ? '<div class="chat-typing">🐺 メッセージを選んで仲間と作戦を立てよう...</div>' : ''}
+      ${!msgs ? '<div class="chat-typing" style="color:#475569;">💬 メッセージを入力してください...</div>' : ''}
     </div>
     <div class="free-chat-bar">
-      <input type="text" id="wolfFreeInput" placeholder="🐺 仲間に自由に発言..." maxlength="200">
+      <input type="text" id="wolfFreeInput" placeholder="メモを入力..." maxlength="200">
       <button class="send-btn" id="wolfFreeSend">送信</button>
     </div>
-    <p class="tpl-section-label">💬 作戦テンプレート（村人には見えない）</p>
+    <p class="tpl-section-label" style="color:#334155;">クイック入力</p>
     ${tplButtons}
     <hr class="div">
-    <button class="btn btn-night" id="wolfChatDone">⚔️　夜の行動へ進む</button>
+    <button class="btn btn-night" id="wolfChatDone">次へ進む ▶</button>
   `;
 }
 
@@ -2703,6 +2856,27 @@ function renderODiscuss() {
       <button class="send-btn" id="discFreeSend">送信</button>
     </div>` : '';
 
+  // 投票開始ボタン
+  const myReady = O.voteReadyNames.includes(O.playerName);
+  const voteReadySection = myAlive ? `
+    <div class="vote-ready-bar${O.voteReadyAll?' all-ready':''}">
+      ${O.voteReadyAll
+        ? `<div style="text-align:center;color:#4ade80;font-weight:700;font-size:.95rem;padding:.1rem 0;">
+             🗳️ 全員準備完了！投票が始まります...
+           </div>`
+        : `<div style="display:flex;align-items:center;gap:.6rem;">
+             <button id="btnVoteReady" class="vote-ready-btn ${myReady?'ready':'not-ready'}" ${myReady?'disabled':''}>
+               ${myReady ? '✅ 投票待機中' : '⚡ 今すぐ投票へ'}
+             </button>
+             <span style="color:#64748b;font-size:.8rem;white-space:nowrap;">${O.voteReadyNames.length}/${O.alive.length}人</span>
+           </div>
+           ${O.voteReadyNames.length ? `<div class="vote-ready-dots">
+             ${O.voteReadyNames.map(n=>`<span style="font-size:.72rem;background:rgba(34,197,94,.15);border:1px solid #22c55e44;color:#4ade80;padding:.15rem .42rem;border-radius:7px;">${esc(n)}</span>`).join('')}
+             <span style="color:#475569;font-size:.72rem;">が準備完了</span>
+           </div>` : ''}`
+      }
+    </div>` : '';
+
   return `
     ${ph('☀️', `第${O.day}日`, '村人会議 ─ 人狼を探し出せ！', '#fbbf24')}
     ${victimCard}
@@ -2716,6 +2890,7 @@ function renderODiscuss() {
     </p>
     <div class="chat-feed" id="discFeed">${msgs}${typingHtml}${waitHtml}</div>
     ${freeInput}
+    ${voteReadySection}
     ${O.isMyDiscTurn ? renderTplPicker() : ''}
   `;
 }
@@ -2942,19 +3117,22 @@ function renderONight() {
       <button class="btn btn-primary" id="oNightSend" data-action="doctor" style="margin-top:.6rem;">🛡️　護衛する</button>
     </div>`;
   if (action === 'wolf') {
-    const myName = O.players.find(p=>p.pid===O.pid)?.name||O.playerName;
-    const wp = wolf_names && wolf_names.length > 1
-      ? `<p style="color:#ef4444; font-size:.85rem; margin-bottom:.8rem;">🐺 仲間の人狼: ${wolf_names.filter(n=>n!==myName).map(esc).join('、')}</p>` : '';
-    return `
-      ${ph('🌙',`第 ${O.day} 夜`,'あなたは人狼です','#ef4444')}
-      <div style="background:rgba(239,68,68,.07); border:1px solid #ef444433; border-radius:14px; padding:1.2rem; margin:.5rem 0;">
-        <p style="color:#94a3b8; font-size:.83rem; line-height:1.7;">🐺 今夜の獲物を選びましょう。<br>村人チームを減らし、人狼チームの勝利を目指せ。</p>
-      </div>
-      <div class="card">
-        <h3 style="color:#ef4444; margin-bottom:.5rem;">🐺 誰を襲撃しますか？</h3>
-        ${wp}<label>今夜の標的</label>${tsel}
-        <button class="btn btn-danger" id="oNightSend" data-action="wolf" style="margin-top:.6rem;">⚔️　襲撃する</button>
+    // ── ステルスUI: 周囲からは普通の「夜チェック」画面に見える ──
+    const sel = O._wolfNightSel || '';
+    const grid = targets.map(t => {
+      const av = getAvatar(t.name, O.players);
+      const isSel = sel === t.name;
+      return `<div class="night-card${isSel?' selected':''}" data-wolf-pick="${esc(t.name)}">
+        <div class="nc-check">✓</div>
+        <div class="nc-emoji">${av.emoji}</div>
+        <div class="nc-name">${esc(t.name)}</div>
       </div>`;
+    }).join('');
+    return `
+      ${ph('🌙', `第 ${O.day} 夜`, '村の様子を確認しています…', '#60a5fa')}
+      <div class="night-grid">${grid}</div>
+      <button class="btn btn-night" id="oNightSend" data-action="wolf" ${sel?'':'disabled'}
+        style="opacity:${sel?1:.35};">確定 ▶</button>`;
   }
   return '';
 }
@@ -3303,6 +3481,11 @@ function renderPhase() {
 }
 
 // ========== GLOBAL HELPERS (onclick属性から呼ばれる) ==========
+// ローカルゲーム人狼ターゲット選択（ステルス）
+function localWolfPick(name) {
+  S._wolfLocalSel = name;
+  render();
+}
 function wolfSend(text) {
   wsSend({type:'wolf_chat_msg', text});
   // ローカルにも追加して即表示
