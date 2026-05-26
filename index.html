@@ -369,11 +369,13 @@ const SONGS = ['人狼ゲーム1.mp3','人狼ゲーム2.mp3','人狼ゲーム3.m
 let bgmAudio = null;
 let _usedSongs = [];
 let _audioUnlocked = false;
+let _primedPool = {}; // iOS対策: ユーザータップ時に全曲プライミング
 
-// iOS/Android: AudioContext を最初のタップで解放
+// iOS/Android: 最初のタップで全曲をプライミング（事前に play→pause して再生権を確保）
 function unlockAudio() {
   if (_audioUnlocked) return;
   _audioUnlocked = true;
+  // AudioContext unlock (Android Chrome 等)
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) {
@@ -384,11 +386,29 @@ function unlockAudio() {
       ctx.resume && ctx.resume();
     }
   } catch(e) {}
-  // <audio> でも unlock（Safari追加対策）
-  try {
-    const a = new Audio(); a.volume = 0;
-    a.play().catch(() => {});
-  } catch(e) {}
+  // iOS Safari: 全曲ぶんの Audio 要素をこのジェスチャー内で play() → 直後 pause()
+  // これで後から setTimeout 内でも play() が通るようになる
+  SONGS.forEach(song => {
+    try {
+      const a = new Audio(song);
+      a.volume = 0;
+      const p = a.play();
+      const ready = () => { a.pause(); a.currentTime = 0; a.volume = 0.55; _primedPool[song] = a; };
+      if (p && typeof p.then === 'function') { p.then(ready).catch(() => {}); }
+      else { ready(); }
+    } catch(e) {}
+  });
+}
+
+// プールから取り出す（なければ新規作成）
+function _getAudio(src) {
+  if (_primedPool[src]) {
+    const a = _primedPool[src];
+    delete _primedPool[src];
+    try { a.currentTime = 0; a.volume = 0.55; } catch(e) {}
+    return a;
+  }
+  return new Audio(src);
 }
 
 function _pickSong() {
@@ -400,16 +420,16 @@ function _pickSong() {
 }
 
 function stopMusic() {
-  if (bgmAudio) { try{bgmAudio.pause();}catch(e){} bgmAudio.src=''; bgmAudio=null; }
+  if (bgmAudio) { try{bgmAudio.pause();}catch(e){} try{bgmAudio.src='';}catch(e){} bgmAudio=null; }
 }
 
-// 通常再生
+// 通常再生（プールから取得）
 function playMusic(src, onEnd=null) {
   stopMusic();
-  const a = new Audio(src);
+  const a = _getAudio(src);
   bgmAudio = a;
   a.volume = 0.55;
-  if (onEnd) a.onended = () => { if (bgmAudio===a) bgmAudio=null; onEnd(); };
+  if (onEnd) a.onended = () => { if (bgmAudio===a) { bgmAudio=null; onEnd(); } };
   a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
   return a;
 }
@@ -417,19 +437,25 @@ function playMusic(src, onEnd=null) {
 // 同期再生: startedAt(ms) の時刻から再生位置を合わせる（同室複数スマホ対応）
 function playMusicSync(src, startedAt, onEnd=null) {
   stopMusic();
-  const a = new Audio(src);
+  const a = _getAudio(src);
   bgmAudio = a;
   a.volume = 0.55;
-  if (onEnd) a.onended = () => { if (bgmAudio===a) bgmAudio=null; onEnd(); };
-  const trySeek = () => {
+  if (onEnd) a.onended = () => { if (bgmAudio===a) { bgmAudio=null; onEnd(); } };
+  const doPlay = () => {
     const offset = Math.max(0, (Date.now() - startedAt) / 1000);
-    if (isFinite(a.duration) && offset < a.duration - 1) a.currentTime = offset;
+    if (isFinite(a.duration) && a.duration > 1 && offset < a.duration - 2) {
+      try { a.currentTime = offset; } catch(e) {}
+    }
     a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
   };
-  // canplay でシーク、失敗したら即再生
-  a.addEventListener('canplay', trySeek, { once: true });
-  setTimeout(() => { if (bgmAudio===a && a.paused) trySeek(); }, 1500);
-  a.load();
+  // readyState >= 2 (HAVE_CURRENT_DATA) なら即再生、そうでなければ canplay 待ち
+  if (a.readyState >= 2) {
+    doPlay();
+  } else {
+    a.addEventListener('canplay', doPlay, { once: true });
+    setTimeout(() => { if (bgmAudio===a && a.paused) doPlay(); }, 2000);
+    a.load();
+  }
   return a;
 }
 
@@ -1485,6 +1511,15 @@ const SoloEngine = (() => {
     emit({ type:'disc_turn', name:spName });
     if (!sp.isCpu) {
       later(80, () => emit({ type:'your_disc_turn' }));
+      // 30秒発言なしで自動進行（音楽未再生環境対策）
+      if (R._humanTurnTimer) clearTimeout(R._humanTurnTimer);
+      const _autoSpName = spName;
+      R._humanTurnTimer = setTimeout(() => {
+        if (R.phase !== 'discuss') return;
+        if (R.discOrder[R.discIdx] !== _autoSpName) return; // 既に進んでいる
+        R.discIdx++;
+        later(200, advanceDisc);
+      }, 30 * 1000);
     } else {
       // CPUの発言は1.5〜3.5秒かけてゆっくり表示（パーソナリティで速度も変化）
       const delay = sp.personality==='aggressive' ? rInt(1200,2500) : rInt(1800,3800);
@@ -1690,6 +1725,7 @@ const SoloEngine = (() => {
         emit({ type:'disc_message', name:human.name, text:data.text });
         // 自分の順番のときだけ進める（フリー入力はターン外でも発言可）
         if (R.discOrder[R.discIdx] === human.name) {
+          if (R._humanTurnTimer) { clearTimeout(R._humanTurnTimer); R._humanTurnTimer = null; }
           R.discIdx++;
           later(450, advanceDisc);
         }
@@ -2315,9 +2351,15 @@ const P2PEngine = (() => {
     } else {
       broadcast({ type:'disc_turn', name:player.name });
       sendTo(player.name, { type:'your_disc_turn' });
-      R.waitingForHuman = player.name; // この人間のターンを待機中
+      R.waitingForHuman = player.name;
       R.discIdx++;
-      // handleDiscMsg が waitingForHuman を受け取ったら advanceDisc を再開する
+      // 30秒経っても発言しなければ自動進行（音楽なし環境対策）
+      if (R._humanTurnTimer) clearTimeout(R._humanTurnTimer);
+      R._humanTurnTimer = setTimeout(() => {
+        if (R.phase !== 'discuss' || R.waitingForHuman !== player.name) return;
+        R.waitingForHuman = null;
+        later(200, advanceDisc);
+      }, 30 * 1000);
     }
   }
 
@@ -2332,6 +2374,7 @@ const P2PEngine = (() => {
     // 順番が来ていたプレイヤーの発言なら次へ進む（フリー入力はターン外でも発言可）
     if (R.waitingForHuman === pname) {
       R.waitingForHuman = null;
+      if (R._humanTurnTimer) { clearTimeout(R._humanTurnTimer); R._humanTurnTimer = null; }
       later(600, advanceDisc);
     }
   }
@@ -2600,6 +2643,7 @@ function handleServer(data) {
         delete O.roleClaims[data.eliminated.name];
       }
       O.phase = 'discuss';
+      O._musicFailTimer = null;
       if (data.eliminated) { setTimeout(() => showKillDrama(data.eliminated.name, data.eliminated.role), 400); }
       // 議論BGM開始 — エンジンが指定した曲名・開始時刻で同期再生（同室複数端末対応）
       setTimeout(() => {
@@ -2609,7 +2653,18 @@ function handleServer(data) {
         } else {
           playMusic(_pickSong(), onEnd);
         }
-      }, 600);
+        // ── スマホ音楽ブロック対策: 3秒後に再生できていなければ90秒フォールバック ──
+        setTimeout(() => {
+          if (O.phase !== 'discuss' || (bgmAudio && !bgmAudio.paused)) return;
+          // 音楽が流れていない → 一定時間後に自動で music_ended を送信
+          if (!O._musicFailTimer) {
+            O._musicFailTimer = setTimeout(() => {
+              O._musicFailTimer = null;
+              if (O.phase === 'discuss') wsSend({type:'music_ended'});
+            }, 90 * 1000); // 90秒後に強制進行
+          }
+        }, 3000);
+      }, 650);
       break;
     case 'disc_new_round':
       O.discRound = data.round; O.currentSpeaker = null; break;
@@ -2637,7 +2692,8 @@ function handleServer(data) {
       fadeOutMusic(1700);
       break;
     case 'vote_start':
-      stopMusic(); // 議論BGMを停止（vote_ready_all で既にフェード中の場合も安全）
+      stopMusic(); // 議論BGMを停止
+      if (O._musicFailTimer) { clearTimeout(O._musicFailTimer); O._musicFailTimer = null; }
       O.alive = data.alive; O.voteSubmitted = false;
       O.voteDone = 0; O.voteTotal = data.alive.length;
       O.voteResult = null; O.phase = 'vote'; break;
@@ -2888,9 +2944,9 @@ function renderODiscuss() {
     <p style="color:#fbbf24; font-size:.82rem; font-weight:700; margin:.3rem 0 .2rem;">
       💬 議論 ─ ラウンド ${O.discRound} / ${O.discTotalRounds}
     </p>
+    ${voteReadySection}
     <div class="chat-feed" id="discFeed">${msgs}${typingHtml}${waitHtml}</div>
     ${freeInput}
-    ${voteReadySection}
     ${O.isMyDiscTurn ? renderTplPicker() : ''}
   `;
 }
