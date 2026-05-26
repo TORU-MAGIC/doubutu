@@ -220,7 +220,7 @@ details summary:hover { color: #94a3b8; }
 .story-overlay{position:fixed;inset:0;background:#050510;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;}
 .story-moon{font-size:4.5rem;margin-bottom:1.5rem;}
 .story-text{color:#c8d8f4;font-size:1.1rem;line-height:2;max-width:380px;min-height:4rem;transition:opacity .4s ease;}
-.story-cursor{display:inline-block;width:2px;height:1em;background:#a5b4fc;margin-left:2px;vertical-align:middle;opacity:.8;}
+.story-cursor{display:inline-block;width:2px;height:1em;background:#a5b4fc;margin-left:2px;vertical-align:middle;opacity:.7;}
 .story-progress{width:180px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:1.2rem;overflow:hidden;}
 .story-progress-bar{height:100%;background:linear-gradient(90deg,#6b21a8,#4338ca);transition:width .5s;}
 .story-skip{margin-top:2rem;padding:.5rem 1.6rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;color:#64748b;font-size:.82rem;cursor:pointer;transition:color .2s;}
@@ -257,6 +257,42 @@ details summary:hover { color: #94a3b8; }
 @keyframes phaseIn{from{opacity:0;}to{opacity:1;}}
 #app>*{animation:phaseIn .2s ease;}
 
+/* ── Character Avatars ── */
+.avatar-grid{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0;}
+.avatar-card{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.6rem .4rem;min-width:72px;max-width:80px;cursor:pointer;transition:background .15s;}
+.avatar-card:hover{background:rgba(255,255,255,.12);}
+.avatar-card.selected{border:2px solid #6b21a8;background:rgba(107,33,168,.15);}
+.avatar-card.dead{opacity:.4;filter:grayscale(1);}
+.av-emoji{font-size:2.2rem;line-height:1;}
+.av-label{font-size:.72rem;color:#94a3b8;font-weight:600;margin-top:.2rem;text-align:center;}
+.av-hint{font-size:.62rem;color:#475569;margin-top:.1rem;text-align:center;line-height:1.3;}
+.av-status{font-size:.65rem;margin-top:.2rem;text-align:center;}
+
+/* ── Role Claim Badge ── */
+.claim-badge{display:inline-flex;align-items:center;gap:.2rem;font-size:.72rem;padding:.1rem .4rem;border-radius:10px;margin-left:.3rem;font-weight:700;}
+.claim-unverified{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid #fbbf2433;}
+.claim-confirmed{background:rgba(129,140,248,.2);color:#a5b4fc;border:1px solid #818cf855;}
+.claim-dead-wolf{background:rgba(239,68,68,.2);color:#f87171;border:1px solid #ef444455;}
+
+/* ── Death List ── */
+.death-list{background:rgba(0,0,0,.3);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:.7rem .8rem;margin:.5rem 0;}
+.death-entry{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.death-entry:last-child{border-bottom:none;}
+.de-avatar{font-size:1.4rem;}
+.de-name{flex:1;font-size:.88rem;font-weight:600;color:#94a3b8;text-decoration:line-through;}
+.de-role{font-size:.8rem;}
+
+/* ── Chat Message with Avatar ── */
+.chat-msg{margin:.4rem 0;padding:.5rem .7rem;background:rgba(255,255,255,.06);border-radius:8px;display:flex;align-items:flex-start;gap:.5rem;}
+.cm-av{font-size:1.4rem;flex-shrink:0;line-height:1;}
+.cm-body{flex:1;}
+.cm-name{color:#818cf8;font-weight:700;font-size:.82rem;}
+.cm-text{color:#e2e8f0;font-size:.9rem;margin-top:.1rem;}
+.wolf-msg{background:rgba(239,68,68,.1);border-left:3px solid #ef444488;}
+.wolf-msg .cm-name{color:#f87171;}
+.seer-claim-msg{background:rgba(129,140,248,.1);border-left:3px solid #818cf888;}
+.my-msg{background:rgba(99,102,241,.12);border-left:3px solid #6b21a8;}
+
 /* Template picker */
 .tpl-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0.5rem 0; }
 .tpl-cat { padding: 0.75rem 0.5rem; background: rgba(99,102,241,0.13); border: 1px solid #4338ca55;
@@ -269,12 +305,102 @@ details summary:hover { color: #94a3b8; }
 .tpl-section-label { color: #64748b; font-size: 0.78rem; margin: 0.8rem 0 0.3rem; }
 .cpu-badge { font-size: 0.7rem; background: rgba(99,102,241,0.2); color: #818cf8;
   border-radius: 4px; padding: 0.1rem 0.35rem; margin-left: 0.3rem; }
+/* ── Music indicator ── */
+.music-bar{background:rgba(251,191,36,.1);border:1px solid #fbbf2433;border-radius:10px;padding:.4rem .8rem;display:flex;align-items:center;gap:.5rem;margin:.3rem 0;}
+@keyframes musicPulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+/* ── Free chat input bar ── */
+.free-chat-bar{display:flex;gap:.35rem;margin:.35rem 0;}
+.free-chat-bar input{flex:1;min-width:0;padding:.55rem .7rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:9px;color:#e2e8f0;font-size:.9rem;outline:none;}
+.free-chat-bar input:focus{border-color:#6b21a8;}
+.free-chat-bar input::placeholder{color:#475569;}
+.free-chat-bar .send-btn{padding:.55rem .9rem;border:none;border-radius:9px;background:linear-gradient(135deg,#6b21a8,#4338ca);color:#fff;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.free-chat-bar .send-btn:active{opacity:.8;}
+/* ── Quick agree button ── */
+.quick-agree{background:rgba(99,102,241,.18);border:1px solid #4338ca55;color:#a5b4fc;font-size:.66rem;padding:.1rem .32rem;border-radius:6px;cursor:pointer;margin-left:.3rem;vertical-align:middle;line-height:1.4;}
+.quick-agree:active{background:rgba(99,102,241,.38);}
+/* ── Vote Ready Bar ── */
+.vote-ready-bar{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.55rem .7rem;margin:.45rem 0;}
+.vote-ready-bar.all-ready{background:rgba(34,197,94,.12);border-color:#22c55e88;animation:musicPulse .9s ease-in-out infinite;}
+.vote-ready-btn{flex:1;padding:.6rem .8rem;border:none;border-radius:9px;font-size:.88rem;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;}
+.vote-ready-btn:active{transform:scale(.96);}
+.vote-ready-btn.ready{background:rgba(34,197,94,.18);border:1px solid #22c55e55;color:#4ade80;cursor:default;}
+.vote-ready-btn.not-ready{background:linear-gradient(135deg,#065f46,#0369a1);color:#fff;}
+.vote-ready-dots{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem;}
+/* ── CO quick button ── */
+.co-quick-btns{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0;}
+.co-btn{display:inline-flex;align-items:center;gap:.2rem;background:rgba(129,140,248,.14);border:1px solid #818cf855;color:#a5b4fc;font-size:.78rem;padding:.28rem .6rem;border-radius:8px;cursor:pointer;}
+.co-btn:active{background:rgba(129,140,248,.3);}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="window._peerJsFailed=true"></script>
 <script>
+// ========== CHARACTER AVATARS ==========
+const CHARACTER_AVATARS = [
+  { emoji:'🧙‍♂️', label:'老魔術師',   hint:'謎に包まれた老人…何か知っていそう' },
+  { emoji:'🕵️',   label:'かげろう',   hint:'鋭い目つきの調査員。信用できる？' },
+  { emoji:'🧛',   label:'ドラクール', hint:'怪しい雰囲気の貴族…人狼では？' },
+  { emoji:'👨‍🌾',  label:'のどか',    hint:'普通の農夫に見えるが…' },
+  { emoji:'🦹‍♀️', label:'シャドウ',  hint:'影のある女性。何かを隠している？' },
+  { emoji:'🧝‍♀️', label:'エルファ',  hint:'神秘的な森の住人。占い師かも' },
+  { emoji:'👮‍♂️', label:'田中巡査',  hint:'真面目そうな顔だが…' },
+  { emoji:'🧟',   label:'ゾンビ',    hint:'生気のない目。何があった？' },
+  { emoji:'🧜‍♀️', label:'ナミ',     hint:'不思議な雰囲気。本当の姿は？' },
+  { emoji:'🦸‍♂️', label:'ブレイブ',  hint:'正義感の強い青年。騎士かも' },
+];
+
+function getAvatar(name, players) {
+  const idx = (players||[]).findIndex(p=>(p.name||p)===name);
+  return CHARACTER_AVATARS[(idx<0?0:idx) % CHARACTER_AVATARS.length];
+}
+
+// ========== AUDIO SYSTEM ==========
+const SONGS = ['人狼ゲーム1.mp3','人狼ゲーム2.mp3','人狼ゲーム3.mp3','人狼ゲーム4.mp3','人狼ゲーム5.mp3','人狼ゲーム6.mp3'];
+let bgmAudio = null;
+let _usedSongs = [];
+
+function _pickSong() {
+  if (_usedSongs.length >= SONGS.length) _usedSongs = [];
+  const avail = SONGS.map((_,i)=>i).filter(i=>!_usedSongs.includes(i));
+  const idx = avail[Math.floor(Math.random()*avail.length)];
+  _usedSongs.push(idx);
+  return SONGS[idx];
+}
+
+function stopMusic() {
+  if (bgmAudio) { try{bgmAudio.pause();}catch(e){} bgmAudio.src=''; bgmAudio=null; }
+}
+
+function playMusic(src, onEnd=null) {
+  stopMusic();
+  const a = new Audio(src);
+  bgmAudio = a;
+  a.volume = 0.55;
+  if (onEnd) a.onended = () => { if (bgmAudio===a) bgmAudio=null; onEnd(); };
+  a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
+  return a;
+}
+
+function fadeOutMusic(duration=1500, onDone=null) {
+  if (!bgmAudio) { if (onDone) onDone(); return; }
+  const a = bgmAudio;
+  const startVol = a.volume;
+  const steps = 30;
+  const ms = Math.max(30, duration/steps);
+  let step = 0;
+  const id = setInterval(() => {
+    step++;
+    try { a.volume = Math.max(0, startVol*(1-step/steps)); } catch(e){}
+    if (step >= steps) {
+      clearInterval(id);
+      try{a.pause();}catch(e){}
+      if (bgmAudio===a) bgmAudio=null;
+      if (onDone) onDone();
+    }
+  }, ms);
+}
+
 // ========== CONSTANTS ==========
 const ROLES = {
   WEREWOLF: { name: '人狼',  icon: '🐺', team: 'wolf',    color: '#ef4444', desc: '夜に村人を1人襲います。村人チームを全滅させれば人狼チームの勝利！' },
@@ -293,6 +419,10 @@ const CONFIGS = {
   9:  ['WEREWOLF','WEREWOLF','WEREWOLF','SEER','DOCTOR','MADMAN','VILLAGER','VILLAGER','VILLAGER'],
   10: ['WEREWOLF','WEREWOLF','WEREWOLF','SEER','DOCTOR','MADMAN','VILLAGER','VILLAGER','VILLAGER','VILLAGER'],
 };
+
+// ========== CPU PERSONALITIES ==========
+// quick_co:積極的CO型  secretive:慎重型  aggressive:攻撃的型  wolf_smart:人狼思考型  balanced:バランス型
+const CPU_PERSONALITIES = ['quick_co','secretive','aggressive','wolf_smart','balanced','balanced','balanced'];
 
 // ========== STATE ==========
 let S = {};
@@ -548,12 +678,11 @@ function renderDay() {
 
   let elimCard;
   if (elim) {
-    const info = ROLES[elim.role];
     elimCard = `<div class="card-colored vote-drama" style="text-align:center; border:2px solid #ef4444; background:#ef444418; padding:1.5rem;">
       <p style="color:#ef4444; font-size:.8rem; font-weight:700; letter-spacing:.1em; margin:0 0 .4rem;">💀 昨夜の犠牲者</p>
-      <div style="font-size:3rem; margin:.3rem 0;">${info.icon}</div>
+      <div style="font-size:3rem; margin:.3rem 0;">💀</div>
       <h2 style="color:#fff; margin:.3rem 0; font-size:1.8rem;">${esc(elim.name)}</h2>
-      <p style="color:#f87171; font-weight:700; margin:0;">${info.name}</p>
+      <p style="color:#64748b; font-size:.85rem; margin:0;">役職は不明…（処刑されると役職が判明します）</p>
     </div>`;
   } else {
     elimCard = `<div class="card-colored" style="text-align:center; border:1px solid #22c55e; background:#22c55e18;">
@@ -613,16 +742,27 @@ function renderVoteResult() {
     ? `<button class="btn btn-primary" id="goGameOver">🏆　ゲーム結果を見る</button>`
     : `<button class="btn btn-night" id="goNight">🌙　夜に進む</button>`;
 
+  const isWolf = execP.role === 'WEREWOLF';
+  const isMad  = execP.role === 'MADMAN';
+  const resultMsg = isWolf ? '🎉 人狼を倒しました！村人チームの勝利に近づいた！'
+                 : isMad  ? '😅 狂人でした…人狼チームの仲間でした！'
+                           : '😢 村人が処刑されました…人狼はまだ潜んでいる';
+  const resultColor = isWolf ? '#4ade80' : isMad ? '#fbbf24' : '#f87171';
   return `
-    ${ph('⚖️','投票結果','多数決で処刑が決まりました','#f87171')}
+    ${ph('⚖️',`第${S.day}日 処刑結果`,'村人会議の結論が出ました','#f87171')}
     <div class="card">
       <p class="sec-label" style="margin-top:0;">📊 得票数</p>
       ${bars}
     </div>
-    <div class="card-colored" style="text-align:center; border:1px solid #ef4444; background:#ef444418;">
-      <h3 style="color:#f87171; margin:0;">⚖️ 処刑</h3>
-      <h2 style="color:#fff; margin:0.5rem 0;">${esc(executed)}</h2>
-      <p style="color:#94a3b8; margin:0;">${info.icon} ${info.name}</p>
+    <div class="vote-drama" style="text-align:center; padding:1.5rem; border-radius:16px;
+         border:2px solid #ef4444; background:linear-gradient(135deg,#1a0505,#2d0a0a); margin:.6rem 0;">
+      <p style="color:#f87171; font-size:.78rem; font-weight:700; letter-spacing:.12em; margin:0 0 .5rem;">⚖️ 処刑決定</p>
+      <div style="font-size:3rem; line-height:1; margin:.4rem 0;">${info.icon}</div>
+      <div style="font-size:2rem; font-weight:900; color:#fff; margin:.4rem 0;">${esc(executed)}</div>
+      <div style="font-size:1rem; color:#94a3b8; margin-bottom:.8rem;">${info.name}</div>
+      <div style="border-top:1px solid rgba(255,255,255,.1); padding-top:.8rem; color:${resultColor}; font-size:.88rem; font-weight:700;">
+        ${resultMsg}
+      </div>
     </div>
     ${nextBtn}
   `;
@@ -820,8 +960,17 @@ function bindEvents() {
   // LOCAL GAME OVER
   on('restart', () => { if (confirm('もう一度プレイしますか？')) { initState(); mode = 'home'; render(); } });
 
+  // PRE-OPENING tap → unlock audio & start story
+  on('preOpeningTap', () => {
+    playMusic(_pickSong());
+    O_opening = { idx: 0, text: '' };
+    mode = 'opening';
+    render();
+    runOpeningStory();
+  });
+
   // OPENING
-  on('openingSkip', () => { clearTimeout(openingTimer); mode = 'home'; render(); });
+  on('openingSkip', () => { clearTimeout(openingTimer); fadeOutMusic(900, () => { mode = 'home'; render(); }); });
 
   // HOME
   on('goLocal',  () => { initState(); mode = 'local'; render(); });
@@ -942,9 +1091,80 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const msg = btn.dataset.msg;
       if (!msg) return;
+      // 占い師カミングアウト検出（msg_seerステップで送信した場合）
+      if (O.tplStep === 'msg_seer') {
+        O.roleClaims[O.playerName] = 'SEER';
+      }
       wsSend({type:'disc_message', text: msg});
       O.isMyDiscTurn = false; O.tplStep = null;
       render();
+    });
+  });
+
+  // DISCUSS - フリーテキスト送信
+  on('discFreeSend', () => {
+    const input = document.getElementById('discFreeInput');
+    const text = (input ? input.value : '').trim();
+    if (!text) return;
+    // CO検出
+    const seerKw = ['占い師','占いまし','占った','黒でした','白でした','人狼です','占い結果'];
+    const docKw  = ['騎士','護衛','守りまし'];
+    if (seerKw.some(kw=>text.includes(kw))) O.roleClaims[O.playerName]='SEER';
+    else if (docKw.some(kw=>text.includes(kw))) O.roleClaims[O.playerName]='DOCTOR';
+    wsSend({type:'disc_message', text});
+    if (O.isMyDiscTurn) { O.isMyDiscTurn=false; O.tplStep=null; }
+    if (input) input.value='';
+    render();
+  });
+  { // Enter key for discuss free input
+    const fi = document.getElementById('discFreeInput');
+    if (fi) fi.addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); document.getElementById('discFreeSend')?.click(); } });
+  }
+
+  // WOLF CHAT - フリーテキスト送信
+  on('wolfFreeSend', () => {
+    const input = document.getElementById('wolfFreeInput');
+    const text = (input ? input.value : '').trim();
+    if (!text) return;
+    wolfSend(text);
+    if (input) input.value='';
+  });
+  { // Enter key for wolf free input
+    const wi = document.getElementById('wolfFreeInput');
+    if (wi) wi.addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); document.getElementById('wolfFreeSend')?.click(); } });
+  }
+
+  // DISCUSS - クイック同調ボタン（data-agree-name）
+  document.querySelectorAll('[data-agree-name]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!O.isMyDiscTurn) return;
+      const name = btn.dataset.agreeName;
+      const agree_templates = [
+        `${name}さんへの疑惑、私も同感です 👍`,
+        `確かに${name}さんが気になりますね 🤝`,
+        `${name}さんの発言、その通りだと思います ✨`,
+        `私も${name}さんへの意見に賛成です 🙋`,
+        `${name}さんへの指摘は鋭いと思います 🎯`,
+      ];
+      const msg = agree_templates[Math.floor(Math.random()*agree_templates.length)];
+      wsSend({type:'disc_message', text:msg});
+      O.isMyDiscTurn=false; O.tplStep=null;
+      render();
+    });
+  });
+
+  // VOTE - アバターグリッドボタンで投票先を選択
+  document.querySelectorAll('.vote-avatar-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.name;
+      const sel = document.getElementById('oVoteTgt');
+      if (sel) sel.value = name;
+      document.querySelectorAll('.vote-avatar-btn').forEach(b => {
+        b.style.background = 'rgba(255,255,255,.06)';
+        b.style.border = '1px solid rgba(255,255,255,.12)';
+      });
+      btn.style.background = 'rgba(107,33,168,.3)';
+      btn.style.border = '2px solid #6b21a8';
     });
   });
 
@@ -969,6 +1189,9 @@ function bindEvents() {
     O.voteSubmitted = true;
     render();
   });
+
+  // ONLINE DAY → VOTE (WebSocketモード用)
+  on('oGoVote', () => wsSend({type:'vote_start'}));
 
   // ONLINE VOTE RESULT → NEXT
   on('oNextNight', () => wsSend({type:'next_night'}));
@@ -1005,6 +1228,8 @@ const SoloEngine = (() => {
 
     const roles = shuffle([...CONFIGS[total]]);
     players.forEach((p,i) => p.role = roles[i]);
+    // CPUにパーソナリティをランダム付与
+    players.forEach(p => { if (p.isCpu) p.personality = rand(CPU_PERSONALITIES); });
 
     R = {
       players, day: 0, phase: 'role',
@@ -1129,23 +1354,28 @@ const SoloEngine = (() => {
     R.phase = 'discuss'; R.discMsgs = [];
     R.discRound = 1; R.discIdx = 0;
     R.discOrder = shuffle(alive().map(p=>p.name));
+    // 音楽が流れない場合のフォールバックタイマー（5分）
+    if (R._discFallback) clearTimeout(R._discFallback);
+    R._discFallback = setTimeout(() => {
+      if (R.phase === 'discuss') { R.phase = 'voting'; startVote(); }
+    }, 5 * 60 * 1000);
     emit({
       type: 'discuss_start', round: 1, total_rounds: 2,
-      eliminated: victim ? { name:victim.name, role:victim.role } : null,
+      eliminated: victim ? { name:victim.name } : null, // 夜の犠牲者は役職を公開しない（正式ルール）
       alive: alive().map(p=>({ name:p.name })),
     });
     later(700, advanceDisc);
   }
 
   function advanceDisc() {
+    if (R.phase !== 'discuss') return; // 音楽終了等でフェーズ変化済みならスキップ
     if (R.discIdx >= R.discOrder.length) {
       if (R.discRound < 2) {
         R.discRound++; R.discIdx = 0;
         emit({ type:'disc_new_round', round:R.discRound });
         later(500, advanceDisc);
-      } else {
-        later(800, startVote);
       }
+      // 2ラウンド完了: 音楽が終わるまで待機（music_ended → startVote）
       return;
     }
     const spName = R.discOrder[R.discIdx];
@@ -1155,12 +1385,15 @@ const SoloEngine = (() => {
     if (!sp.isCpu) {
       later(80, () => emit({ type:'your_disc_turn' }));
     } else {
-      later(rInt(900,2100), () => {
+      // CPUの発言は1.5〜3.5秒かけてゆっくり表示（パーソナリティで速度も変化）
+      const delay = sp.personality==='aggressive' ? rInt(1200,2500) : rInt(1800,3800);
+      later(delay, () => {
+        if (R.phase !== 'discuss') return;
         const text = cpuTpl(sp);
         R.discMsgs.push({ name:spName, text });
         emit({ type:'disc_message', name:spName, text });
         R.discIdx++;
-        later(350, advanceDisc);
+        later(1000, advanceDisc);
       });
     }
   }
@@ -1173,7 +1406,7 @@ const SoloEngine = (() => {
     emit({ type:'vote_start', alive:al.map(p=>({ name:p.name })) });
     const cpus = al.filter(p=>p.isCpu);
     cpus.forEach((cpu, i) => {
-      later(800 + i*500, () => {
+      later(1500 + i*1200, () => {
         const tgt = cpuVoteTarget(cpu);
         if (tgt) R.votes[cpu.name] = tgt.name;
         const done = Object.keys(R.votes).length + (R.humanVoted?1:0);
@@ -1244,32 +1477,64 @@ const SoloEngine = (() => {
   function cpuTpl(cpu) {
     const al = alive();
     const others = al.filter(p=>p.name!==cpu.name);
-    const wasAccused = (R.accuCount[cpu.name]||0) > 0;
+    const wasAcc = (R.accuCount[cpu.name]||0) > 0;
+    const pers = cpu.personality || 'balanced';
+
+    // ── 人狼・狂人 ──
     if (cpu.role==='WEREWOLF' || cpu.role==='MADMAN') {
-      if (wasAccused) return rand(TPL.defend);
+      if (wasAcc) return rand(TPL.defend);
       const vill = others.filter(p=>p.role!=='WEREWOLF');
-      if (vill.length && Math.random()<0.65) {
+      if (pers === 'wolf_smart') {
+        // 洗練された欺瞞: 時々先手防衛、高確率で告発
+        if (Math.random() < 0.12) return rand(TPL.defend);
+        if (vill.length && Math.random() < 0.78) {
+          const tgt = topAcc(vill)||rand(vill);
+          R.accuCount[tgt.name] = (R.accuCount[tgt.name]||0)+1;
+          return tplFill(rand(TPL.accuse), tgt.name);
+        }
+        return rand(TPL.neutral);
+      }
+      const acProb = pers==='aggressive' ? 0.82 : 0.65;
+      if (vill.length && Math.random() < acProb) {
         const tgt = topAcc(vill)||rand(vill);
         R.accuCount[tgt.name] = (R.accuCount[tgt.name]||0)+1;
         return tplFill(rand(TPL.accuse), tgt.name);
       }
       return rand(TPL.neutral);
     }
+
+    // ── 占い師 ──
     if (cpu.role==='SEER') {
       const known = Object.entries(R.seerKnown);
-      if (known.length && Math.random()<0.55) {
+      const revProb = pers==='quick_co' ? 0.88 : pers==='secretive' ? 0.20 : 0.55;
+      if (known.length && Math.random() < revProb) {
         const [name, isWolf] = rand(known);
         if (isWolf) R.accuCount[name] = (R.accuCount[name]||0)+2;
         return tplFill(rand(isWolf?TPL.seer_wolf:TPL.seer_safe), name);
       }
+      // quick_co: 情報がなくても占い師COする
+      if (pers==='quick_co' && R.discRound===1 && Math.random()<0.65)
+        return rand(['占い師としてCOします 🔮', '私が占い師です。情報を集めています 🔮', '占い師として名乗り出ます。信じてください 🔮']);
     }
-    if (wasAccused) return rand(TPL.defend);
-    if (others.length && Math.random()<0.40) {
+
+    // ── 騎士 ──
+    if (cpu.role==='DOCTOR') {
+      const coProb = pers==='quick_co' ? 0.50 : pers==='secretive' ? 0.04 : 0.12;
+      if (Math.random() < coProb)
+        return rand(['騎士としてCOします 💊', '私は騎士です。誰かを守っています 💊', '騎士COします。大切な人を護衛中です 💊']);
+    }
+
+    if (wasAcc) return rand(TPL.defend);
+
+    const accuseProb = pers==='aggressive' ? 0.70 : pers==='secretive' ? 0.10 : pers==='quick_co' ? 0.35 : 0.40;
+    if (others.length && Math.random() < accuseProb) {
       const tgt = topAcc(others)||rand(others);
       R.accuCount[tgt.name] = (R.accuCount[tgt.name]||0)+1;
       return tplFill(rand(TPL.accuse), tgt.name);
     }
-    return rand(TPL.neutral);
+    if (pers==='secretive') return rand(TPL.neutral);
+    if (pers==='aggressive') return rand(TPL.pressure);
+    return rand([...TPL.neutral,...TPL.question].slice(0,14));
   }
 
   // ── クライアントからのメッセージ処理 ─────────────────
@@ -1303,7 +1568,11 @@ const SoloEngine = (() => {
         if (R.cpuNightDone) later(700, resolveNight);
         break;
       }
+      case 'music_ended':
+        if (R.phase === 'discuss') { R.phase = 'voting'; later(300, startVote); }
+        break;
       case 'disc_message': {
+        if (R.phase !== 'discuss') break;
         const human = R.players[0];
         alive().forEach(p=>{
           if (p.name!==human.name && data.text.includes(p.name))
@@ -1311,8 +1580,11 @@ const SoloEngine = (() => {
         });
         R.discMsgs.push({ name:human.name, text:data.text });
         emit({ type:'disc_message', name:human.name, text:data.text });
-        R.discIdx++;
-        later(450, advanceDisc);
+        // 自分の順番のときだけ進める（フリー入力はターン外でも発言可）
+        if (R.discOrder[R.discIdx] === human.name) {
+          R.discIdx++;
+          later(450, advanceDisc);
+        }
         break;
       }
       case 'vote': {
@@ -1493,9 +1765,15 @@ let O_opening = { idx: 0, text: '' };
 function runOpeningStory() {
   clearTimeout(openingTimer);
   if (mode !== 'opening') return;
+  // 最初の呼び出し時にオープニング音楽を開始（自動再生制限の場合は無音で継続）
+  if (O_opening.idx === 0 && !bgmAudio) {
+    playMusic(_pickSong());
+  }
   const seg = STORY_SEGMENTS[O_opening.idx];
   if (seg === undefined) {
-    openingTimer = setTimeout(() => { mode = 'home'; render(); }, 1200);
+    openingTimer = setTimeout(() => {
+      fadeOutMusic(1800, () => { mode = 'home'; render(); });
+    }, 1200);
     return;
   }
   let ci = 0;
@@ -1505,10 +1783,10 @@ function runOpeningStory() {
     if (ci < seg.length) {
       O_opening.text += seg[ci++];
       render();
-      openingTimer = setTimeout(typeNext, 55);
+      openingTimer = setTimeout(typeNext, 85);
     } else {
       render();
-      openingTimer = setTimeout(() => { O_opening.idx++; runOpeningStory(); }, 1100);
+      openingTimer = setTimeout(() => { O_opening.idx++; runOpeningStory(); }, 2000);
     }
   };
   typeNext();
@@ -1525,17 +1803,43 @@ function renderOpening() {
     </div>`;
 }
 
+function renderPreOpening() {
+  return `
+    <div class="story-overlay" id="preOpeningTap" style="cursor:pointer;gap:0;">
+      <div style="font-size:5.5rem;margin-bottom:.8rem;animation:musicPulse 2.4s ease-in-out infinite;">🐺</div>
+      <h1 style="font-size:2.6rem;font-weight:900;letter-spacing:.06em;margin:.2rem 0 .5rem;
+        background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+        人狼ゲーム
+      </h1>
+      <p style="color:#475569;font-size:.9rem;margin:.3rem 0 2.4rem;line-height:1.9;">
+        夜の村に潜む人狼を<br>見つけ出せ
+      </p>
+      <div style="padding:.9rem 2.5rem;background:linear-gradient(135deg,#6b21a8,#4338ca);
+        border-radius:30px;color:#fff;font-size:1.05rem;font-weight:700;letter-spacing:.04em;
+        animation:musicPulse 1.7s ease-in-out infinite;box-shadow:0 0 28px #6b21a866;pointer-events:none;">
+        ▶ タップして始める
+      </div>
+      <p style="color:#1e293b;font-size:.68rem;margin-top:1.6rem;letter-spacing:.12em;">TAP ANYWHERE TO START</p>
+    </div>`;
+}
+
 // ========== EFFECTS ==========
 function showKillDrama(name, role, onClose) {
-  const info = ROLES[role] || {};
+  const info = role ? (ROLES[role] || {}) : null;
+  const av = getAvatar(name, O.players);
+  const existing = document.getElementById('killOverlay');
+  if (existing) existing.remove();
   const el = document.createElement('div');
   el.className = 'kill-overlay';
   el.id = 'killOverlay';
   el.innerHTML = `
-    <div class="kill-icon">${info.icon || '💀'}</div>
-    <div class="kill-title">💀 犠牲者</div>
+    <div class="kill-icon">${av.emoji}</div>
+    <div class="kill-title">💀 昨夜の犠牲者</div>
     <div class="kill-name">${esc(name)}</div>
-    <div class="kill-role">${info.name || role}</div>
+    <div style="color:#64748b;font-size:.78rem;margin:.2rem 0;">${av.label} ─ 「${av.hint}」</div>
+    <div class="kill-role" style="color:${info ? '#94a3b8' : '#475569'};">
+      ${info ? `${info.icon||'💀'} ${info.name}` : '役職は不明…'}
+    </div>
     <div class="kill-tap">タップして続ける</div>`;
   el.addEventListener('click', () => { el.remove(); if (onClose) onClose(); });
   document.body.appendChild(el);
@@ -1646,7 +1950,8 @@ const P2PEngine = (() => {
 
   // ── ゲストからのメッセージをホストが処理 ─────────────
   function handleGuestMsg(connId, data) {
-    const pname = connNames[connId];
+    // '__host__' はホスト自身が送ったメッセージ
+    const pname = (connId === '__host__') ? R.hostName : connNames[connId];
     switch (data.type) {
       case 'join_room': {
         const name = (data.name||'ゲスト').trim();
@@ -1685,6 +1990,9 @@ const P2PEngine = (() => {
       case 'vote':
         if (pname) handleVote(pname, data.target);
         break;
+      case 'music_ended':
+        if (isHost && R.phase === 'discuss') { R.phase = 'voting'; later(300, startVote); }
+        break;
       case 'next_night':
         later(300, () => alive().some(p=>p.role==='WEREWOLF'&&!p.isCpu) ? startWolfChat() : startNight());
         break;
@@ -1710,9 +2018,12 @@ const P2PEngine = (() => {
       humanActionDone:{}, cpuNightDone:false,
       humanWolfChoice:null, resolveDone:false,
       discMsgs:[], discOrder:[], discIdx:0, discRound:1,
+      waitingForHuman: null, _discFallback: null,
       votes:{}, humanVotedSet:new Set(), tallyDone:false,
       accuCount:{}, seerKnown:{}, log:[],
     };
+    // CPUにパーソナリティをランダム付与
+    R.players.forEach(p => { if (p.isCpu) p.personality = rand(CPU_PERSONALITIES); });
 
     // 各プレイヤーに役職送信
     R.players.forEach(player => {
@@ -1830,8 +2141,12 @@ const P2PEngine = (() => {
   // ── 議論 ────────────────────────────────────────────
   function startDiscuss(victim) {
     R.phase='discuss'; R.discRound=1; R.discMsgs=[];
-    const elim=victim?{name:victim.name,role:victim.role}:null;
+    R.waitingForHuman=null;
+    const elim=victim?{name:victim.name}:null; // 夜の犠牲者は役職を公開しない（正式ルール）
     const al=alive();
+    // 音楽なし時のフォールバックタイマー（5分）
+    if (R._discFallback) clearTimeout(R._discFallback);
+    R._discFallback = setTimeout(()=>{ if(R.phase==='discuss'){R.phase='voting';startVote();} }, 5*60*1000);
     broadcast({type:'discuss_start',round:1,total_rounds:2,eliminated:elim,alive:al.map(p=>({name:p.name}))});
     R.discOrder=shuffle([...al]);
     R.discIdx=0;
@@ -1839,38 +2154,51 @@ const P2PEngine = (() => {
   }
 
   function advanceDisc() {
-    if (R.discIdx>=R.discOrder.length*2) { later(400,startVote); return; }
-    const player=R.discOrder[R.discIdx%R.discOrder.length];
-    if (R.discIdx===R.discOrder.length) {
-      R.discRound=2;
-      broadcast({type:'disc_new_round',round:2});
-      later(300,advanceDisc); return;
+    if (R.phase !== 'discuss') return; // 音楽終了等でフェーズ変化済みならスキップ
+    if (R.discIdx >= R.discOrder.length) {
+      if (R.discRound < 2) {
+        R.discRound = 2; R.discIdx = 0;
+        broadcast({ type:'disc_new_round', round:2 });
+        later(700, advanceDisc);
+      }
+      // 2ラウンド完了: 音楽終了を待機（music_ended → startVote）
+      return;
     }
-    if (!player.alive) { R.discIdx++; later(200,advanceDisc); return; }
+    const player = R.discOrder[R.discIdx];
+    if (!player || !player.alive) { R.discIdx++; later(300, advanceDisc); return; }
     if (player.isCpu) {
-      broadcast({type:'disc_turn',name:player.name});
-      later(900+Math.random()*600,()=>{
-        const txt=cpuTpl(player);
-        R.discMsgs.push({name:player.name,text:txt});
-        broadcast({type:'disc_message',name:player.name,text:txt});
+      broadcast({ type:'disc_turn', name:player.name });
+      const delay = (player.personality==='aggressive') ? (1400+Math.random()*1600) : (2000+Math.random()*2200);
+      later(delay, () => {
+        if (R.phase !== 'discuss') return;
+        const txt = cpuTpl(player);
+        R.discMsgs.push({ name:player.name, text:txt });
+        broadcast({ type:'disc_message', name:player.name, text:txt });
         R.discIdx++;
-        later(500,advanceDisc);
+        later(1000, advanceDisc);
       });
     } else {
-      broadcast({type:'disc_turn',name:player.name});
-      sendTo(player.name,{type:'your_disc_turn'});
+      broadcast({ type:'disc_turn', name:player.name });
+      sendTo(player.name, { type:'your_disc_turn' });
+      R.waitingForHuman = player.name; // この人間のターンを待機中
       R.discIdx++;
+      // handleDiscMsg が waitingForHuman を受け取ったら advanceDisc を再開する
     }
   }
 
   function handleDiscMsg(pname, text) {
-    alive().forEach(p=>{
-      if (p.name!==pname&&text.includes(p.name))
-        R.accuCount[p.name]=(R.accuCount[p.name]||0)+1;
+    if (R.phase !== 'discuss') return;
+    alive().forEach(p => {
+      if (p.name !== pname && text.includes(p.name))
+        R.accuCount[p.name] = (R.accuCount[p.name]||0) + 1;
     });
-    R.discMsgs.push({name:pname,text});
-    broadcast({type:'disc_message',name:pname,text});
-    later(450,advanceDisc);
+    R.discMsgs.push({ name:pname, text });
+    broadcast({ type:'disc_message', name:pname, text });
+    // 順番が来ていたプレイヤーの発言なら次へ進む（フリー入力はターン外でも発言可）
+    if (R.waitingForHuman === pname) {
+      R.waitingForHuman = null;
+      later(600, advanceDisc);
+    }
   }
 
   // ── 投票 ─────────────────────────────────────────────
@@ -1954,23 +2282,60 @@ const P2PEngine = (() => {
   function cpuTpl(cpu) {
     const al=alive(), others=al.filter(p=>p.name!==cpu.name);
     const wasAcc=(R.accuCount[cpu.name]||0)>0;
+    const pers = cpu.personality || 'balanced';
+
+    // ── 人狼・狂人 ──
     if (cpu.role==='WEREWOLF'||cpu.role==='MADMAN') {
       if (wasAcc) return rand(TPL.defend);
       const vill=others.filter(p=>p.role!=='WEREWOLF');
-      if (vill.length&&Math.random()<0.65) { const t=topAcc(vill)||rand(vill); R.accuCount[t.name]=(R.accuCount[t.name]||0)+1; return tplFill(rand(TPL.accuse),t.name); }
+      if (pers==='wolf_smart') {
+        if (Math.random()<0.12) return rand(TPL.defend);
+        if (vill.length&&Math.random()<0.78) {
+          const t=topAcc(vill)||rand(vill);
+          R.accuCount[t.name]=(R.accuCount[t.name]||0)+1;
+          return tplFill(rand(TPL.accuse),t.name);
+        }
+        return rand(TPL.neutral);
+      }
+      const acProb = pers==='aggressive' ? 0.82 : 0.65;
+      if (vill.length&&Math.random()<acProb) {
+        const t=topAcc(vill)||rand(vill);
+        R.accuCount[t.name]=(R.accuCount[t.name]||0)+1;
+        return tplFill(rand(TPL.accuse),t.name);
+      }
       return rand(TPL.neutral);
     }
+
+    // ── 占い師 ──
     if (cpu.role==='SEER') {
       const known=Object.entries(R.seerKnown);
-      if (known.length&&Math.random()<0.55) {
+      const revProb = pers==='quick_co' ? 0.88 : pers==='secretive' ? 0.20 : 0.55;
+      if (known.length&&Math.random()<revProb) {
         const [nm,iw]=rand(known);
         if(iw) R.accuCount[nm]=(R.accuCount[nm]||0)+2;
         return tplFill(rand(iw?TPL.seer_wolf:TPL.seer_safe),nm);
       }
+      if (pers==='quick_co' && R.discRound===1 && Math.random()<0.65)
+        return rand(['占い師としてCOします 🔮','私が占い師です。情報を集めています 🔮','占い師として名乗り出ます 🔮']);
     }
+
+    // ── 騎士 ──
+    if (cpu.role==='DOCTOR') {
+      const coProb = pers==='quick_co' ? 0.50 : pers==='secretive' ? 0.04 : 0.12;
+      if (Math.random()<coProb)
+        return rand(['騎士としてCOします 💊','私は騎士です。誰かを守っています 💊','騎士COします。護衛中です 💊']);
+    }
+
     if (wasAcc) return rand(TPL.defend);
-    if (others.length&&Math.random()<0.38) { const t=topAcc(others)||rand(others); R.accuCount[t.name]=(R.accuCount[t.name]||0)+1; return tplFill(rand(TPL.accuse),t.name); }
-    return rand([...TPL.neutral,...TPL.question]);
+    const accuseProb = pers==='aggressive' ? 0.70 : pers==='secretive' ? 0.10 : pers==='quick_co' ? 0.35 : 0.38;
+    if (others.length&&Math.random()<accuseProb) {
+      const t=topAcc(others)||rand(others);
+      R.accuCount[t.name]=(R.accuCount[t.name]||0)+1;
+      return tplFill(rand(TPL.accuse),t.name);
+    }
+    if (pers==='secretive') return rand(TPL.neutral);
+    if (pers==='aggressive') return rand(TPL.pressure);
+    return rand([...TPL.neutral,...TPL.question].slice(0,14));
   }
 
   // ── 外部公開 ─────────────────────────────────────────
@@ -2014,6 +2379,11 @@ function initOnline() {
     voteSubmitted: false, voteDone: 0, voteTotal: 0,
     voteResult: null, winner: null,
     finalPlayers: [], log: [],
+    // 役職カミングアウト追跡
+    roleClaims: {},   // { playerName: 'SEER'|'DOCTOR' } — 宣言のみ、未確定
+    deadPlayers: [],  // [{ name, role, avatar, day }]
+    // P2P固有
+    p2pSub: 'choose', soloTotal: 5,
   };
 }
 initOnline();
@@ -2082,7 +2452,24 @@ function handleServer(data) {
       O.discMsgs = []; O.discRound = data.round; O.discTotalRounds = data.total_rounds;
       O.eliminatedLastNight = data.eliminated; O.alive = data.alive;
       O.currentSpeaker = null; O.isMyDiscTurn = false; O.tplStep = null;
-      O.phase = 'discuss'; break;
+      // 夜に殺された人を死亡リストへ（役職確定）
+      if (data.eliminated) {
+        const av = getAvatar(data.eliminated.name, O.players);
+        if (!O.deadPlayers.find(d=>d.name===data.eliminated.name))
+          // 夜の犠牲者は役職不明（正式ルール）。役職は null で記録
+          O.deadPlayers.push({ name:data.eliminated.name, role:null, avatar:av, day:O.day, cause:'人狼' });
+        delete O.roleClaims[data.eliminated.name];
+      }
+      O.phase = 'discuss';
+      // 犠牲者ドラマオーバーレイ（render後に遅延表示）
+      if (data.eliminated) { setTimeout(() => showKillDrama(data.eliminated.name, data.eliminated.role), 400); }
+      // 議論BGM開始（音楽が終わると自動で投票へ移行）
+      setTimeout(() => {
+        playMusic(_pickSong(), () => {
+          if (O.phase === 'discuss') wsSend({type:'music_ended'});
+        });
+      }, 600);
+      break;
     case 'disc_new_round':
       O.discRound = data.round; O.currentSpeaker = null; break;
     case 'disc_turn':
@@ -2091,11 +2478,19 @@ function handleServer(data) {
       O.isMyDiscTurn = true; O.tplStep = 'cat'; O.tplTarget = null; break;
     case 'disc_message':
       O.discMsgs.push({name: data.name, text: data.text});
+      // カミングアウト自動検出（占い師・騎士キーワード）
+      if (!O.deadPlayers.find(d=>d.name===data.name)) {
+        const seerKw = ['占い師','占いまし','占い結果','占った','黒でした','白でした','人狼です！','人狼ではありません'];
+        const docKw  = ['騎士','護衛','守りまし'];
+        if (seerKw.some(kw=>data.text.includes(kw))) O.roleClaims[data.name] = 'SEER';
+        else if (docKw.some(kw=>data.text.includes(kw)) && !O.roleClaims[data.name]) O.roleClaims[data.name] = 'DOCTOR';
+      }
       O.currentSpeaker = null; break;
     case 'day_start':
       O.eliminatedLastNight = data.eliminated; O.alive = data.alive;
       O.phase = 'day'; break;
     case 'vote_start':
+      stopMusic(); // 議論BGMを停止
       O.alive = data.alive; O.voteSubmitted = false;
       O.voteDone = 0; O.voteTotal = data.alive.length;
       O.voteResult = null; O.phase = 'vote'; break;
@@ -2105,6 +2500,13 @@ function handleServer(data) {
       O.voteResult = {executed: data.executed, role: data.executed_role, tally: data.tally};
       O.winner = data.winner;
       if (data.players) { O.finalPlayers = data.players; O.log = data.log || []; }
+      // 処刑された人を死亡リストへ（役職確定）
+      if (data.executed) {
+        const av = getAvatar(data.executed, O.players);
+        if (!O.deadPlayers.find(d=>d.name===data.executed))
+          O.deadPlayers.push({ name:data.executed, role:data.executed_role, avatar:av, day:O.day, cause:'処刑' });
+        delete O.roleClaims[data.executed];
+      }
       O.phase = 'vote_result'; break;
     case 'game_over':
       O.winner = data.winner; O.finalPlayers = data.players;
@@ -2140,26 +2542,54 @@ function renderOnline() {
 
 // ── 人狼チャット ──────────────────────────────────────────────
 function renderOWolfChat() {
-  const partners = O.wolfPartnerNames.filter(n => n !== O.playerName);
-  const msgs = O.wolfChatMsgs.map(m =>
-    `<div class="chat-msg wolf-msg"><span class="chat-name">${esc(m.name)}</span><span class="chat-text">${esc(m.text)}</span></div>`
-  ).join('');
+  // 人狼チームメンバーをアバター付きで表示
+  const teamAvatarsHtml = O.wolfPartnerNames.length ? `
+    <div style="display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:.5rem 0 .8rem;">
+      ${O.wolfPartnerNames.map(n => {
+        const av = getAvatar(n, O.players);
+        const isMe = n === O.playerName;
+        return `<div style="text-align:center;">
+          <div style="font-size:2.2rem;">${av.emoji}</div>
+          <div style="font-size:.76rem;color:${isMe?'#fca5a5':'#f87171'};font-weight:700;margin-top:.2rem;">${esc(n)}${isMe?'（あなた）':''}</div>
+          <div style="font-size:.65rem;color:#475569;">${av.label}</div>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  // チャットメッセージ（アバター付き）
+  const msgs = O.wolfChatMsgs.map(m => {
+    const av = getAvatar(m.name, O.players);
+    const isMe = m.name === O.playerName;
+    return `<div class="chat-msg wolf-msg${isMe?' my-msg':''}">
+      <div class="cm-av">${av.emoji}</div>
+      <div class="cm-body">
+        <div class="cm-name" style="color:${isMe?'#fca5a5':'#f87171'};">${esc(m.name)}${isMe?' (あなた)':''} 🐺</div>
+        <div class="cm-text">${esc(m.text)}</div>
+      </div>
+    </div>`;
+  }).join('');
 
   const tplButtons = TPL.wolf_night.map((t, i) => {
     const needsTarget = t.includes('{n}');
     const label = needsTarget ? t.replace('{n}', '…') : t;
-    const action = needsTarget ? `wolfTplTarget(${i})` : `wolfSend('${t}')`;
+    const action = needsTarget ? `wolfTplTarget(${i})` : `wolfSend('${t.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')`;
     return `<button class="tpl-btn" onclick="${action}">${label}</button>`;
   }).join('');
 
   return `
-    ${ph('🐺', `人狼チーム密談 (第${O.day}夜)`, `仲間: ${O.wolfPartnerNames.join('、')}`, '#ef4444')}
+    ${ph('🐺', `人狼チーム密談 (第${O.day}夜)`, '人狼チームのみ見える画面です', '#ef4444')}
     <div class="secret-bar">
       <span class="secret-tag">🔒 暗号通信 — 村人には見えません</span>
       <p style="color:#64748b;font-size:.78rem;margin:.4rem 0 0;">この会話は人狼チームのみに表示されます</p>
     </div>
+    <p class="sec-label" style="margin:.4rem 0 .1rem;">🐺 人狼チームメンバー</p>
+    ${teamAvatarsHtml}
     <div class="chat-feed" id="wolfFeed">${msgs}
       ${!msgs ? '<div class="chat-typing">🐺 メッセージを選んで仲間と作戦を立てよう...</div>' : ''}
+    </div>
+    <div class="free-chat-bar">
+      <input type="text" id="wolfFreeInput" placeholder="🐺 仲間に自由に発言..." maxlength="200">
+      <button class="send-btn" id="wolfFreeSend">送信</button>
     </div>
     <p class="tpl-section-label">💬 作戦テンプレート（村人には見えない）</p>
     ${tplButtons}
@@ -2170,17 +2600,122 @@ function renderOWolfChat() {
 
 // ── 議論フェーズ ──────────────────────────────────────────────
 function renderODiscuss() {
-  const msgs = O.discMsgs.map(m =>
-    `<div class="chat-msg"><span class="chat-name">${esc(m.name)}</span><span class="chat-text">${esc(m.text)}</span></div>`
-  ).join('');
+  const elim = O.eliminatedLastNight;
+
+  // チャットメッセージ（キャラクターアバター付き）
+  const msgs = O.discMsgs.map(m => {
+    const av = getAvatar(m.name, O.players);
+    const isMe = m.name === O.playerName;
+    const claim = O.roleClaims[m.name];
+    const claimBadge = claim
+      ? `<span class="claim-badge claim-unverified">${claim==='SEER'?'🔮? 占い師CO':'💊? 騎士CO'}</span>` : '';
+    // クイック同調ボタン（自分のターンで他人のメッセージのとき）
+    const agreeBtn = (O.isMyDiscTurn && !isMe)
+      ? `<button class="quick-agree" data-agree-name="${esc(m.name)}">👍 同調</button>` : '';
+    return `<div class="chat-msg${isMe?' my-msg':''}">
+      <div class="cm-av">${av.emoji}</div>
+      <div class="cm-body">
+        <div class="cm-name">${esc(m.name)} ${claimBadge}${agreeBtn}</div>
+        <div class="cm-text">${esc(m.text)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // タイピングインジケーター（アバター付き）
   const typingHtml = (O.currentSpeaker && !O.isMyDiscTurn)
-    ? `<div class="chat-typing">⏳ ${esc(O.currentSpeaker)} が入力中...</div>` : '';
-  const waitHtml = (!O.isMyDiscTurn && !O.currentSpeaker)
-    ? `<div class="chat-typing">次の発言者を待っています...</div>` : '';
+    ? (() => {
+        const av = getAvatar(O.currentSpeaker, O.players);
+        return `<div class="chat-typing" style="display:flex;align-items:center;gap:.4rem;">
+          <span>${av.emoji}</span><span>⏳ ${esc(O.currentSpeaker)} が話しています...</span>
+        </div>`;
+      })() : '';
+  const waitHtml = (!O.isMyDiscTurn && !O.currentSpeaker && msgs)
+    ? `<div class="chat-typing">💬 次の発言者を待っています...</div>` : '';
+
+  // 犠牲者カード（キャラクターアバター付き）
+  const victimCard = elim
+    ? (() => {
+        const av = getAvatar(elim.name, O.players);
+        return `
+        <div style="text-align:center; padding:1.4rem; margin:.5rem 0; border-radius:16px;
+             border:2px solid #ef4444; background:linear-gradient(135deg,#1a0505,#2d0a0a);">
+          <p style="color:#ef4444; font-size:.78rem; font-weight:700; letter-spacing:.14em; margin:0 0 .5rem;">
+            🌑 第${O.day}日の夜明け ─ 犠牲者が発見されました
+          </p>
+          <div style="font-size:4rem; line-height:1; margin:.3rem 0;">${av.emoji}</div>
+          <div style="font-size:1.9rem; font-weight:900; color:#fff; margin:.3rem 0;">${esc(elim.name)}</div>
+          <div style="color:#64748b; font-size:.75rem; margin:.1rem 0;">${av.label} ─ 「${av.hint}」</div>
+          <div style="color:#64748b; font-size:.8rem; margin-top:.4rem; font-style:italic;">役職は不明…</div>
+          <div style="color:#64748b; font-size:.8rem; margin-top:.2rem;">人狼に命を奪われました...</div>
+        </div>`;
+      })()
+    : `<div style="text-align:center; padding:1rem; border-radius:14px;
+           border:1px solid #22c55e; background:rgba(34,197,94,.07); margin:.5rem 0;">
+         <p style="color:#4ade80; font-weight:700; margin:0;">☀️ 第${O.day}日の夜明け</p>
+         <p style="color:#64748b; font-size:.85rem; margin:.3rem 0 0;">昨夜は誰も犠牲になりませんでした</p>
+       </div>`;
+
+  // 生存者チップ（アバター＋カミングアウトバッジ）
+  const aliveChips = O.alive.map(p => {
+    const av = getAvatar(p.name, O.players);
+    const claim = O.roleClaims[p.name];
+    const badge = claim ? `<span class="claim-badge claim-unverified">${claim==='SEER'?'🔮?':'💊?'}</span>` : '';
+    return `<span class="chip">${av.emoji} ${esc(p.name)}${badge}</span>`;
+  }).join('');
+
+  // 死亡リスト（役職確定済みのみ）
+  const deadListHtml = O.deadPlayers.length ? `
+    <details style="margin:.4rem 0;">
+      <summary style="color:#f87171;font-size:.8rem;font-weight:700;cursor:pointer;padding:.3rem 0;list-style:none;">
+        ⚰️ 死亡者リスト (${O.deadPlayers.length}人) ▼
+      </summary>
+      <div class="death-list" style="margin-top:.3rem;">
+        ${O.deadPlayers.map(d => {
+          const info = d.role ? (ROLES[d.role] || {}) : null;
+          const causeIsWolf = d.cause === '人狼';
+          return `<div class="death-entry">
+            <span class="de-avatar">${d.avatar.emoji}</span>
+            <span class="de-name">${esc(d.name)}</span>
+            <span class="de-role" style="color:${info ? info.color||'#666' : '#475569'};">
+              ${info ? `${info.icon||'?'} ${info.name||d.role}` : '❓ 役職不明'}
+            </span>
+            <span style="font-size:.7rem;color:#475569;">${causeIsWolf ? '🐺 人狼に' : '⚖️ 処刑で'}死亡</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </details>` : '';
+
+  // 音楽インジケーター
+  const musicPlaying = bgmAudio && !bgmAudio.paused;
+  const musicIndicator = `
+    <div class="music-bar">
+      <span style="font-size:1.1rem;display:inline-block;animation:${musicPlaying?'musicPulse 1s ease-in-out infinite':'none'};">🎵</span>
+      <span style="color:${musicPlaying?'#fbbf24':'#64748b'};font-size:.82rem;font-weight:700;">
+        ${musicPlaying?'音楽が流れています ─ 終わると投票が始まります':'議論タイム ─ 音楽終了で投票へ'}
+      </span>
+    </div>`;
+
+  // フリーテキスト入力（生存者なら常に表示）
+  const myAlive = O.alive.some(p=>p.name===O.playerName);
+  const freeInput = myAlive ? `
+    <div class="free-chat-bar">
+      <input type="text" id="discFreeInput" placeholder="${O.isMyDiscTurn?'💬 あなたの番！自由に発言...':'💬 自由に発言できます...'}" maxlength="200">
+      <button class="send-btn" id="discFreeSend">送信</button>
+    </div>` : '';
 
   return `
-    ${ph('💬', `第${O.day}日 議論`, `ラウンド ${O.discRound} / ${O.discTotalRounds}`, '#fbbf24')}
+    ${ph('☀️', `第${O.day}日`, '村人会議 ─ 人狼を探し出せ！', '#fbbf24')}
+    ${victimCard}
+    ${musicIndicator}
+    <p class="sec-label" style="margin:.6rem 0 .2rem;">🧑 生存者 (${O.alive.length}人)</p>
+    <div class="chips" style="margin-bottom:.4rem;">${aliveChips}</div>
+    ${deadListHtml}
+    <hr class="div" style="margin:.4rem 0;">
+    <p style="color:#fbbf24; font-size:.82rem; font-weight:700; margin:.3rem 0 .2rem;">
+      💬 議論 ─ ラウンド ${O.discRound} / ${O.discTotalRounds}
+    </p>
     <div class="chat-feed" id="discFeed">${msgs}${typingHtml}${waitHtml}</div>
+    ${freeInput}
     ${O.isMyDiscTurn ? renderTplPicker() : ''}
   `;
 }
@@ -2199,7 +2734,7 @@ function renderTplPicker() {
           <button class="tpl-cat" id="tCatAgree">👍 同調する ▶</button>
           <button class="tpl-cat" id="tCatQuestion">❓ 質問する</button>
           <button class="tpl-cat" id="tCatPressure">⚡ 訴える</button>
-          ${isSeer ? `<button class="tpl-cat" id="tCatSeer" style="grid-column:span 2;">🔮 占い情報を公開 ▶</button>` : ''}
+          ${isSeer ? `<div style="grid-column:span 2;"><button class="tpl-cat" id="tCatSeer" style="width:100%;">🔮 占い情報を公開（CO）▶</button><p style="color:#475569;font-size:.7rem;text-align:center;margin:.2rem 0 0;">占い師として名乗り出て占い結果を伝える</p></div>` : ''}
         </div>
       </div>`;
   }
@@ -2304,12 +2839,33 @@ function renderOLobby() {
 function renderORole() {
   const info = ROLES[O.myRole] || {};
   const teamLabel = info.team === 'wolf' ? '人狼チーム' : '村人チーム';
+  const myAv = getAvatar(O.playerName, O.players);
+
+  // 仲間の人狼をアバター付きで表示
   const wpHtml = O.wolfPartners.length
-    ? `<p style="color:#ef4444; font-size:0.9rem; margin-top:0.8rem;">🐺 仲間の人狼: ${O.wolfPartners.map(esc).join('、')}</p>` : '';
+    ? `<div style="margin-top:.9rem;padding:.8rem;background:rgba(239,68,68,.12);border-radius:12px;border:1px solid #ef444433;">
+        <p style="color:#f87171;font-size:.8rem;font-weight:700;margin:0 0 .6rem;text-align:center;">🐺 仲間の人狼（あなただけに見えています）</p>
+        <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+          ${O.wolfPartners.map(name => {
+            const pav = getAvatar(name, O.players);
+            return `<div style="text-align:center;">
+              <div style="font-size:2rem;">${pav.emoji}</div>
+              <div style="font-size:.8rem;color:#f87171;font-weight:700;margin-top:.2rem;">${esc(name)}</div>
+              <div style="font-size:.68rem;color:#475569;">${pav.label}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
   const hostBtn = O.isHost
     ? `<hr class="div"><button class="btn btn-night" id="oStartNight">🌙　夜フェーズへ進む（ホスト）</button>` : '';
   return `
     ${ph('📱','あなたの役職','他の人に見せないでください')}
+    <div style="text-align:center;margin:.5rem 0;">
+      <div style="font-size:3.5rem;">${myAv.emoji}</div>
+      <div style="font-size:.85rem;color:#94a3b8;margin-top:.2rem;">${myAv.label}</div>
+      <div style="font-size:.75rem;color:#475569;font-style:italic;margin-top:.1rem;">「${myAv.hint}」</div>
+    </div>
     <div class="role-reveal-card" style="border-color:${info.color}; background:${info.color}14;">
       <div class="rrc-icon">${info.icon}</div>
       <div class="rrc-name" style="color:${info.color};">${info.name}</div>
@@ -2327,25 +2883,38 @@ function renderORole() {
 function renderONight() {
   const an = O.nightActionNeeded;
   if (O.nightActionDone || !an) {
-    let msg = '他のプレイヤーの行動を待っています...';
     let extra = '';
     if (O.seerResult) {
-      const c = O.seerResult.isWolf ? '#ef4444' : '#22c55e';
-      const t = O.seerResult.isWolf ? '🐺 人狼です！' : '✅ 人狼ではありません';
-      extra = `<div class="card-colored" style="border:2px solid ${c}; background:${c}18; text-align:center; margin-top:0.8rem;">
-        <h3 style="color:#818cf8;">占い結果</h3>
-        <h2 style="color:#fff;">${esc(O.seerResult.target)}</h2>
-        <p style="color:${c}; font-size:1.4rem; font-weight:800;">${t}</p>
-      </div>`;
-      msg = '結果を確認してください。他プレイヤーを待っています...';
+      const isWolf = O.seerResult.isWolf;
+      const c = isWolf ? '#ef4444' : '#22c55e';
+      const tav = getAvatar(O.seerResult.target, O.players);
+      extra = `
+        <div style="border:2px solid ${c}; background:${c}14; border-radius:16px; padding:1.4rem; text-align:center; margin-top:1rem;">
+          <p style="color:#818cf8; font-size:.8rem; font-weight:700; letter-spacing:.1em; margin:0 0 .5rem;">🔮 占い結果</p>
+          <div style="font-size:3rem; line-height:1; margin:.3rem 0;">${tav.emoji}</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#fff; margin:.3rem 0;">${esc(O.seerResult.target)}</div>
+          <div style="color:#64748b; font-size:.72rem; margin-bottom:.4rem;">${tav.label} ─ 「${tav.hint}」</div>
+          <div style="font-size:1.4rem; font-weight:800; color:${c}; margin:.4rem 0;">
+            ${isWolf ? '🐺 人狼です！' : '✅ 人狼ではありません'}
+          </div>
+          <p style="color:#64748b; font-size:.8rem; margin:0;">
+            ${isWolf ? '🚨 この情報を活かして村を守れ！' : '✨ この人物は村人チームです'}
+          </p>
+        </div>`;
     } else if (O.wolfChosen) {
-      extra = `<div class="card" style="text-align:center;"><p style="color:#ef4444;">⚔️ 仲間が <strong>${esc(O.wolfChosen)}</strong> を選択しました</p></div>`;
+      extra = `<div class="card" style="text-align:center; border:1px solid #ef444444;">
+        <p style="color:#ef4444; font-size:.85rem;">🐺 今夜の標的</p>
+        <p style="color:#fff; font-size:1.3rem; font-weight:700;">${esc(O.wolfChosen)}</p>
+        <p style="color:#64748b; font-size:.8rem;">仲間の人狼が選択しました</p>
+      </div>`;
     }
     return `
-      ${ph('🌙',`第 ${O.day} 夜`,'夜の行動中','#60a5fa')}
-      <div class="card" style="text-align:center;">
-        <div style="font-size:2rem; margin-bottom:0.5rem;">⏳</div>
-        <p style="color:#64748b;">${msg}</p>
+      ${ph('🌙',`第 ${O.day} 夜`,O.seerResult?'占い結果が出ました':'村が眠りにつきました…','#60a5fa')}
+      <div style="text-align:center; padding:1.2rem; background:rgba(99,102,241,.07); border-radius:14px; border:1px solid rgba(99,102,241,.2);">
+        <div style="font-size:2.5rem; margin-bottom:.5rem;">🌑</div>
+        <p style="color:#94a3b8; font-size:.9rem;">
+          ${O.seerResult ? '結果を確認してください' : '他のプレイヤーが行動しています…'}
+        </p>
       </div>
       ${extra}
     `;
@@ -2353,28 +2922,38 @@ function renderONight() {
   const {action, targets, wolf_names} = an;
   const tsel = mkSelect('oNightTgt', targets);
   if (action === 'seer') return `
-    ${ph('🌙',`第 ${O.day} 夜`,'占い師の番です','#818cf8')}
+    ${ph('🌙',`第 ${O.day} 夜`,'あなたは占い師です','#818cf8')}
+    <div style="background:rgba(129,140,248,.07); border:1px solid #818cf833; border-radius:14px; padding:1.2rem; margin:.5rem 0;">
+      <p style="color:#94a3b8; font-size:.83rem; line-height:1.7;">🔮 夜の闇の中、あなたはひそかに1人を占います。<br>人狼を見抜き、村を救う情報を手に入れましょう。</p>
+    </div>
     <div class="card">
-      <h3 style="color:#818cf8; margin-bottom:0.7rem;">🔮 誰を占いますか？</h3>
+      <h3 style="color:#818cf8; margin-bottom:.7rem;">🔮 誰を占いますか？</h3>
       <label>占う相手</label>${tsel}
-      <button class="btn btn-primary" id="oNightSend" data-action="seer" style="margin-top:0.5rem;">✨　占う</button>
+      <button class="btn btn-primary" id="oNightSend" data-action="seer" style="margin-top:.6rem;">✨　占う</button>
     </div>`;
   if (action === 'doctor') return `
-    ${ph('🌙',`第 ${O.day} 夜`,'騎士の番です','#34d399')}
+    ${ph('🌙',`第 ${O.day} 夜`,'あなたは騎士です','#34d399')}
+    <div style="background:rgba(52,211,153,.07); border:1px solid #34d39933; border-radius:14px; padding:1.2rem; margin:.5rem 0;">
+      <p style="color:#94a3b8; font-size:.83rem; line-height:1.7;">💊 今夜、あなたは1人を人狼の襲撃から守ります。<br>誰が狙われているか見極め、命を救いましょう。</p>
+    </div>
     <div class="card">
-      <h3 style="color:#34d399; margin-bottom:0.7rem;">💊 誰を護衛しますか？</h3>
+      <h3 style="color:#34d399; margin-bottom:.7rem;">💊 誰を護衛しますか？</h3>
       <label>守る相手</label>${tsel}
-      <button class="btn btn-primary" id="oNightSend" data-action="doctor" style="margin-top:0.5rem;">🛡️　護衛する</button>
+      <button class="btn btn-primary" id="oNightSend" data-action="doctor" style="margin-top:.6rem;">🛡️　護衛する</button>
     </div>`;
   if (action === 'wolf') {
+    const myName = O.players.find(p=>p.pid===O.pid)?.name||O.playerName;
     const wp = wolf_names && wolf_names.length > 1
-      ? `<p style="color:#ef4444; font-size:0.85rem; margin-bottom:0.8rem;">仲間の人狼: ${wolf_names.filter(n=>n!==O.players.find(p=>p.pid===O.pid)?.name).map(esc).join('、')}</p>` : '';
+      ? `<p style="color:#ef4444; font-size:.85rem; margin-bottom:.8rem;">🐺 仲間の人狼: ${wolf_names.filter(n=>n!==myName).map(esc).join('、')}</p>` : '';
     return `
-      ${ph('🌙',`第 ${O.day} 夜`,'人狼の番です','#ef4444')}
+      ${ph('🌙',`第 ${O.day} 夜`,'あなたは人狼です','#ef4444')}
+      <div style="background:rgba(239,68,68,.07); border:1px solid #ef444433; border-radius:14px; padding:1.2rem; margin:.5rem 0;">
+        <p style="color:#94a3b8; font-size:.83rem; line-height:1.7;">🐺 今夜の獲物を選びましょう。<br>村人チームを減らし、人狼チームの勝利を目指せ。</p>
+      </div>
       <div class="card">
-        <h3 style="color:#ef4444; margin-bottom:0.5rem;">🐺 誰を襲撃しますか？</h3>
-        ${wp}<label>襲撃する相手</label>${tsel}
-        <button class="btn btn-danger" id="oNightSend" data-action="wolf" style="margin-top:0.5rem;">⚔️　襲撃する</button>
+        <h3 style="color:#ef4444; margin-bottom:.5rem;">🐺 誰を襲撃しますか？</h3>
+        ${wp}<label>今夜の標的</label>${tsel}
+        <button class="btn btn-danger" id="oNightSend" data-action="wolf" style="margin-top:.6rem;">⚔️　襲撃する</button>
       </div>`;
   }
   return '';
@@ -2386,9 +2965,9 @@ function renderODay() {
   const elimCard = elim
     ? `<div class="card-colored vote-drama" style="text-align:center; border:2px solid #ef4444; background:#ef444418; padding:1.5rem;">
         <p style="color:#ef4444;font-size:.8rem;font-weight:700;letter-spacing:.1em;margin:0 0 .4rem;">💀 昨夜の犠牲者</p>
-        <div style="font-size:3rem;margin:.3rem 0;">${ROLES[elim.role]?.icon||'💀'}</div>
+        <div style="font-size:3rem;margin:.3rem 0;">💀</div>
         <h2 style="color:#fff;margin:.3rem 0;font-size:1.8rem;">${esc(elim.name)}</h2>
-        <p style="color:#f87171;font-weight:700;margin:0;">${ROLES[elim.role]?.name||elim.role}</p>
+        <p style="color:#64748b;font-size:.85rem;margin:0;">役職は不明…（処刑されると役職が判明します）</p>
       </div>`
     : `<div class="card-colored" style="text-align:center; border:1px solid #22c55e; background:#22c55e18;">
         <h3 style="color:#4ade80; margin:0;">✨ 昨夜は誰も犠牲になりませんでした！</h3>
@@ -2410,13 +2989,36 @@ function renderODay() {
 }
 
 function renderOVote() {
-  const myAlive = O.alive.some(p => p.name === O.players.find(pl => pl.name === O.playerName)?.name);
+  const myAlive = O.alive.some(p => p.name === O.playerName);
+
+  // 死亡リスト（確定済み役職付き）
+  const deadListHtml = O.deadPlayers.length ? `
+    <details style="margin:.3rem 0 .5rem;">
+      <summary style="color:#f87171;font-size:.78rem;font-weight:700;cursor:pointer;padding:.2rem 0;list-style:none;">
+        ⚰️ 確定死亡者 (${O.deadPlayers.length}人) ▼
+      </summary>
+      <div class="death-list" style="margin-top:.3rem;">
+        ${O.deadPlayers.map(d => {
+          const info = d.role ? (ROLES[d.role] || {}) : null;
+          return `<div class="death-entry">
+            <span class="de-avatar">${d.avatar.emoji}</span>
+            <span class="de-name">${esc(d.name)}</span>
+            <span class="de-role" style="color:${info ? info.color||'#666' : '#475569'};">
+              ${info ? `${info.icon||'?'} ${info.name||d.role}` : '❓ 役職不明'}
+            </span>
+            <span style="font-size:.7rem;color:#475569;">${d.cause==='人狼'?'🐺':'⚖️'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </details>` : '';
+
   if (O.voteSubmitted || !myAlive) {
     const pct = O.voteTotal > 0 ? Math.round(O.voteDone / O.voteTotal * 100) : 0;
     return `
       ${ph('🗳️',`第 ${O.day} 日 投票`,'集計中','#fbbf24')}
+      ${deadListHtml}
       <div class="card" style="text-align:center;">
-        <p style="color:#64748b; font-size:0.85rem; margin-bottom:0.5rem;">${O.voteSubmitted ? '投票しました！' : '観戦中'}</p>
+        <p style="color:#64748b; font-size:0.85rem; margin-bottom:0.5rem;">${O.voteSubmitted ? '✅ 投票しました！集計中...' : '観戦中'}</p>
         <div style="background:rgba(255,255,255,0.08); border-radius:8px; height:8px; overflow:hidden;">
           <div style="background:#6b21a8; height:100%; width:${pct}%; transition:width 0.4s;"></div>
         </div>
@@ -2425,12 +3027,34 @@ function renderOVote() {
     `;
   }
   const targets = O.alive.filter(p => p.name !== O.playerName);
+
+  // アバター付き投票先グリッド（選択補助）
+  const voteGrid = `
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 .8rem;">
+      ${targets.map(p => {
+        const av = getAvatar(p.name, O.players);
+        const claim = O.roleClaims[p.name];
+        const badge = claim ? `<span style="font-size:.6rem;color:#fbbf24;display:block;">${claim==='SEER'?'🔮?':'💊?'}</span>` : '';
+        return `<button class="vote-avatar-btn" data-name="${esc(p.name)}"
+          style="display:flex;flex-direction:column;align-items:center;min-width:68px;padding:.5rem .4rem;
+                 background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
+                 cursor:pointer;transition:background .15s;color:#e2e8f0;">
+          <span style="font-size:2rem;line-height:1;">${av.emoji}</span>
+          <span style="font-size:.75rem;font-weight:600;margin-top:.2rem;">${esc(p.name)}</span>
+          ${badge}
+        </button>`;
+      }).join('')}
+    </div>`;
+
   return `
     ${ph('🗳️',`第 ${O.day} 日 投票`,'誰を処刑しますか？','#fbbf24')}
-    <div class="card">
-      <label>処刑する人を選んでください</label>
+    ${deadListHtml}
+    <div class="card" style="padding:.8rem;">
+      <p style="color:#fbbf24;font-size:.85rem;font-weight:700;margin:0 0 .4rem;">⚖️ 処刑する人を選んでください</p>
+      <p style="color:#64748b;font-size:.75rem;margin:0 0 .5rem;">👆 アバターをタップすると自動選択されます</p>
+      ${voteGrid}
       ${mkSelect('oVoteTgt', targets)}
-      <button class="btn btn-primary" id="oVoteSend" style="margin-top:0.5rem;">🗳️　投票する</button>
+      <button class="btn btn-primary" id="oVoteSend" style="margin-top:0.6rem;">🗳️　投票する</button>
     </div>
   `;
 }
@@ -2445,17 +3069,30 @@ function renderOVoteResult() {
     const bar = '█'.repeat(pct)+'░'.repeat(16-pct);
     return `<div class="vote-bar ${n===r.executed?'executed':''}">${esc(n)}：${bar} ${c}票</div>`;
   }).join('');
+  const isWolf = r.role === 'WEREWOLF';
+  const isMadman = r.role === 'MADMAN';
+  const resultMsg = isWolf
+    ? '🎉 人狼を倒しました！村人チームの大きな一歩！'
+    : isMadman
+    ? '😅 狂人でした…人狼チームの仲間でした！'
+    : '😢 村人が処刑されました…人狼はまだ潜んでいる';
+  const resultColor = isWolf ? '#4ade80' : isMadman ? '#fbbf24' : '#f87171';
   const nextBtn = O.winner
     ? `<button class="btn btn-primary" id="oGoGameOver">🏆　ゲーム結果を見る</button>`
     : (O.isHost ? `<button class="btn btn-night" id="oNextNight">🌙　夜に進む（ホスト）</button>`
-                : `<div class="card" style="text-align:center;"><p style="color:#64748b; font-size:0.85rem;">ホストが次のフェーズへ進めます</p></div>`);
+                : `<div class="card" style="text-align:center;"><p style="color:#64748b; font-size:0.85rem;">ホストが次のフェーズへ進めます…</p></div>`);
   return `
-    ${ph('⚖️','投票結果','多数決で処刑が決まりました','#f87171')}
+    ${ph('⚖️',`第${O.day}日 処刑結果`,'村人会議の結論が出ました','#f87171')}
     <div class="card"><p class="sec-label" style="margin-top:0;">📊 得票数</p>${bars}</div>
-    <div class="card-colored" style="text-align:center; border:1px solid #ef4444; background:#ef444418;">
-      <h3 style="color:#f87171; margin:0;">⚖️ 処刑</h3>
-      <h2 style="color:#fff; margin:0.5rem 0;">${esc(r.executed)}</h2>
-      <p style="color:#94a3b8; margin:0;">${info.icon||''} ${info.name||r.role}</p>
+    <div class="vote-drama" style="text-align:center; padding:1.5rem; border-radius:16px;
+         border:2px solid #ef4444; background:linear-gradient(135deg,#1a0505,#2d0a0a); margin:.6rem 0;">
+      <p style="color:#f87171; font-size:.78rem; font-weight:700; letter-spacing:.12em; margin:0 0 .5rem;">⚖️ 処刑決定</p>
+      <div style="font-size:3rem; line-height:1; margin:.4rem 0;">${info.icon||'💀'}</div>
+      <div style="font-size:2rem; font-weight:900; color:#fff; margin:.4rem 0;">${esc(r.executed)}</div>
+      <div style="font-size:1rem; color:#94a3b8; margin-bottom:.8rem;">${info.name||r.role}</div>
+      <div style="border-top:1px solid rgba(255,255,255,.1); padding-top:.8rem; color:${resultColor}; font-size:.88rem; font-weight:700;">
+        ${resultMsg}
+      </div>
     </div>
     ${nextBtn}
   `;
@@ -2621,15 +3258,29 @@ function renderSoloSetup() {
 // ========== UPDATED RENDER ==========
 function render() {
   const app = document.getElementById('app');
-  if      (mode === 'opening')                             app.innerHTML = renderOpening();
+  // チャット入力中のテキストを保持（CPUターンで再描画されても消えないように）
+  const _discVal  = document.getElementById('discFreeInput')?.value  || '';
+  const _wolfVal  = document.getElementById('wolfFreeInput')?.value  || '';
+
+  if      (mode === 'pre_opening')                         app.innerHTML = renderPreOpening();
+  else if (mode === 'opening')                             app.innerHTML = renderOpening();
   else if (mode === 'home')                                app.innerHTML = renderHome();
   else if (mode === 'local')                               app.innerHTML = renderPhase();
   else if (mode === 'solo' && O.phase === 'solo_setup')    app.innerHTML = renderSoloSetup();
   else if (mode === 'p2p'  && O.phase === 'p2p_setup')    app.innerHTML = renderP2PSetup();
   else                                                     app.innerHTML = renderOnline();
-  window.scrollTo(0, 0);
+
+  // 入力値を復元
+  const discInput = document.getElementById('discFreeInput');
+  if (discInput && _discVal) { discInput.value = _discVal; }
+  const wolfInput = document.getElementById('wolfFreeInput');
+  if (wolfInput && _wolfVal) { wolfInput.value = _wolfVal; }
+
+  // 議論・チャット中は画面トップに飛ばさない（上下スクロール防止）
+  const chatPhases = ['discuss','wolf_chat'];
+  if (!chatPhases.includes(O.phase)) window.scrollTo(0, 0);
   bindEvents();
-  // チャットフィードを自動スクロール
+  // チャットフィードを末尾にスクロール
   setTimeout(() => {
     ['discFeed','wolfFeed'].forEach(id => {
       const el = document.getElementById(id);
@@ -2672,10 +3323,9 @@ function wolfTplTarget(idx) {
 }
 
 // ========== START ==========
-let mode = 'opening'; // opening | home | local | online | solo | p2p
+let mode = 'pre_opening'; // pre_opening | opening | home | local | online | solo | p2p
 initState();
 render();
-runOpeningStory();
 </script>
 </body>
 </html>
