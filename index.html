@@ -370,6 +370,7 @@ let bgmAudio = null;
 let _usedSongs = [];
 let _audioUnlocked = false;
 let _primedPool = {}; // iOS対策: ユーザータップ時に全曲プライミング
+let _bgmMuted = false; // 端末ごとのミュート（同室複数スマホ対策）
 
 // iOS/Android: 最初のタップで全曲をプライミング（事前に play→pause して再生権を確保）
 function unlockAudio() {
@@ -428,7 +429,7 @@ function playMusic(src, onEnd=null) {
   stopMusic();
   const a = _getAudio(src);
   bgmAudio = a;
-  a.volume = 0.55;
+  a.volume = _bgmMuted ? 0 : 0.55; // ミュート中は音量0で再生（onended は正常発火させる）
   if (onEnd) a.onended = () => { if (bgmAudio===a) { bgmAudio=null; onEnd(); } };
   a.play().catch(() => { if (bgmAudio===a) bgmAudio=null; });
   return a;
@@ -439,9 +440,13 @@ function playMusicSync(src, startedAt, onEnd=null) {
   stopMusic();
   const a = _getAudio(src);
   bgmAudio = a;
-  a.volume = 0.55;
+  a.volume = _bgmMuted ? 0 : 0.55; // ミュート中は音量0で再生（onended は正常発火させる）
   if (onEnd) a.onended = () => { if (bgmAudio===a) { bgmAudio=null; onEnd(); } };
+  // _didPlay フラグで canplay + タイムアウト二重発火（iOSでの2重再生）を防ぐ
+  let _didPlay = false;
   const doPlay = () => {
+    if (_didPlay) return;
+    _didPlay = true;
     const offset = Math.max(0, (Date.now() - startedAt) / 1000);
     if (isFinite(a.duration) && a.duration > 1 && offset < a.duration - 2) {
       try { a.currentTime = offset; } catch(e) {}
@@ -1194,6 +1199,16 @@ function bindEvents() {
     if (O.voteReadyNames.includes(O.playerName)) return;
     if (!O.alive.some(p=>p.name===O.playerName)) return;
     wsSend({type:'vote_ready'});
+  });
+
+  // DISCUSS - BGMミュートボタン（端末単位。同じ部屋に複数スマホがある時に2重再生防止）
+  // ミュートは音量0で再生継続 → onended が正常発火してゲームが止まらない
+  on('btnBgmMute', () => {
+    _bgmMuted = !_bgmMuted;
+    if (bgmAudio) {
+      try { bgmAudio.volume = _bgmMuted ? 0 : 0.55; } catch(e) {}
+    }
+    render();
   });
 
   // DISCUSS - フリーテキスト送信
@@ -2894,14 +2909,17 @@ function renderODiscuss() {
       </div>
     </details>` : '';
 
-  // 音楽インジケーター
+  // 音楽インジケーター（ミュートボタン付き）
   const musicPlaying = bgmAudio && !bgmAudio.paused;
   const musicIndicator = `
-    <div class="music-bar">
-      <span style="font-size:1.1rem;display:inline-block;animation:${musicPlaying?'musicPulse 1s ease-in-out infinite':'none'};">🎵</span>
-      <span style="color:${musicPlaying?'#fbbf24':'#64748b'};font-size:.82rem;font-weight:700;">
-        ${musicPlaying?'音楽が流れています ─ 終わると投票が始まります':'議論タイム ─ 音楽終了で投票へ'}
+    <div class="music-bar" style="display:flex;align-items:center;gap:.5rem;">
+      <span style="font-size:1.1rem;display:inline-block;animation:${musicPlaying&&!_bgmMuted?'musicPulse 1s ease-in-out infinite':'none'};">🎵</span>
+      <span style="color:${musicPlaying&&!_bgmMuted?'#fbbf24':'#64748b'};font-size:.82rem;font-weight:700;flex:1;">
+        ${_bgmMuted?'🔇 ミュート中':'　─ 音楽終了で投票へ'}
       </span>
+      <button id="btnBgmMute" style="background:${_bgmMuted?'rgba(239,68,68,.18)':'rgba(255,255,255,.06)'};border:1px solid ${_bgmMuted?'#ef444466':'rgba(255,255,255,.12)'};color:${_bgmMuted?'#f87171':'#94a3b8'};border-radius:8px;padding:.25rem .55rem;font-size:.8rem;cursor:pointer;white-space:nowrap;">
+        ${_bgmMuted?'🔊 再生':'🔇 ミュート'}
+      </button>
     </div>`;
 
   // フリーテキスト入力（生存者なら常に表示）
